@@ -542,6 +542,7 @@ export function mountApp(root, { engine, trace, manifest }) {
   engine.onAnswerDelta = undefined;
 
   let activeTurnStream = null;
+  let sendBusy = false;
   engine.onActionConfirm = items => reviewActions(items);
   let actionSubmissionBusy = false;
   const idlePlaceholder = input.getAttribute("placeholder") || "Type a request…";
@@ -572,14 +573,18 @@ export function mountApp(root, { engine, trace, manifest }) {
       finally { actionSubmissionBusy = false; newChatBtn.disabled = false; input.disabled = false; sendBtn.disabled = false; }
     }
     text = (text || "").trim();
-    if (!text || activeTurnStream) return false;
-    if (!await validateConfiguredModel()) return false;
+    // sendBusy blocks a second send during model validation — before
+    // activeTurnStream exists — so a double Enter can't start two turns.
+    if (!text || activeTurnStream || sendBusy) return false;
+    sendBusy = true;
+    if (!await validateConfiguredModel()) { sendBusy = false; return false; }
     input.value = "";
     fitInput();
     addBubble(msgs, "user", text);
     currentBot = null;
     const stream = engine.streamTurn(text, { interaction, slyData: { backend_token: "demo-customer-token-123" } });
     activeTurnStream = stream;
+    sendBusy = false;
     setTurnInputState(true);
     try {
       let result = null;
@@ -1099,9 +1104,16 @@ export function mountApp(root, { engine, trace, manifest }) {
   };
   // Last live catalog read from the router, used to check chosen models.
   let lastCatalog = null;
+  // Refetching /models on every send delays the reply; reuse a fresh catalog.
+  const MODEL_CATALOG_TTL_MS = 60000;
+  const catalogCache = { router: "", at: 0, models: null };
   const preferredModels = () => (formProvider?.name === "Otari" ? ["inclusionai/ling-3.0-flash-vl"] : []);
   const fetchAvailableModels = async (router, key) => {
     if (!router || isMockRouter(router)) return null;
+    if (catalogCache.router === router && catalogCache.models
+        && Date.now() - catalogCache.at < MODEL_CATALOG_TTL_MS) {
+      return catalogCache.models;
+    }
     try {
       const response = await fetch(`${router.replace(/\/$/, "")}/models`, {
         cache: "no-store",
@@ -1115,6 +1127,9 @@ export function mountApp(root, { engine, trace, manifest }) {
       lastCatalog = catalog;
       // Only chat models that pass every suitability check are offered.
       const models = chatModelIds(catalog);
+      catalogCache.router = router;
+      catalogCache.at = Date.now();
+      catalogCache.models = models;
       modelSelectEl.innerHTML = "";
       const placeholder = document.createElement("option");
       placeholder.value = "";
