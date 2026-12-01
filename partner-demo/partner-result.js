@@ -25,7 +25,7 @@ export function isStructuredBrief(value) {
   return REQUIRED_BRIEF_HEADINGS.every((heading) => {
     const escaped = escapeRegExp(heading);
     const pattern = new RegExp(
-      `^\\s*(?:#{1,6}\\s*)?(?:\\*\\*)?${escaped}(?:\\*\\*)?\\s*(?:[:—-]\\s*)?(?:\\*\\*)?(?:\\s+.*)?$`,
+      `^\\s*(?:[-*•]\\s*)?(?:\\d+[.)]\\s*)?(?:#{1,6}\\s*)?(?:\\*\\*)?${escaped}(?:\\*\\*)?\\s*(?:[:—-]\\s*)?(?:\\*\\*)?(?:\\s+.*)?$`,
       "im",
     );
     return pattern.test(text);

@@ -1,4 +1,4 @@
-import { isStructuredBrief, REQUIRED_BRIEF_HEADINGS } from "./partner-result.js";
+import { REQUIRED_BRIEF_HEADINGS } from "./partner-result.js";
 
 const BRIEFBRIDGE_URL = "https://briefbridge-bpxd.onrender.com";
 
@@ -24,11 +24,10 @@ function fromBase64Url(value) {
 
 export function extractBriefSections(value) {
   const text = String(value ?? "");
-  if (!isStructuredBrief(text)) return null;
   const sections = Object.fromEntries(REQUIRED_BRIEF_HEADINGS.map(name => [name, "Not specified"]));
   const names = REQUIRED_BRIEF_HEADINGS.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const headerPattern = new RegExp(
-    "^\\s*(?:#{1,6}\\s*)?(?:\\*\\*)?(" + names.join("|") + ")(?::)?(?:\\*\\*)?\\s*:?[ \\t]*(.*)$",
+    "^\\s*(?:[-*•]\\s*)?(?:\\d+[.)]\\s*)?(?:#{1,6}\\s*)?(?:\\*\\*)?(" + names.join("|") + ")(?::)?(?:\\*\\*)?\\s*:?[ \\t]*(.*)$",
     "i",
   );
   let active = null;
@@ -44,10 +43,13 @@ export function extractBriefSections(value) {
       collected[active].push("");
     }
   }
+  let matched = 0;
   for (const name of REQUIRED_BRIEF_HEADINGS) {
     const result = collected[name].join("\n").trim();
     sections[name] = result || "Not specified";
+    if (result) matched++;
   }
+  if (!matched) return null;
   return sections;
 }
 
@@ -63,8 +65,11 @@ export function encodeBriefHandoff(value) {
 }
 
 export function briefBridgeUrl(value) {
-  const sections = extractBriefSections(value);
-  if (!sections) return BRIEFBRIDGE_URL;
+  // The reply always rides in the link: as structured sections when headings
+  // are found, otherwise in full under Open questions so nothing is lost.
+  const sections = extractBriefSections(value)
+    || { ...Object.fromEntries(REQUIRED_BRIEF_HEADINGS.map(name => [name, "Not specified"])),
+         "Open questions": String(value ?? "").trim() || "Not specified" };
   return BRIEFBRIDGE_URL + "/#brief=" + encodeBriefHandoff(sections);
 }
 

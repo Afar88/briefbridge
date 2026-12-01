@@ -46,9 +46,41 @@ test("handoff encodes the nine sections as base64url JSON in the fragment", () =
   const data = encodeBriefHandoff(sections);
   assert.match(data, /^[A-Za-z0-9_-]+$/);
   assert.equal(briefBridgeUrl(fullReply), "https://briefbridge-bpxd.onrender.com/#brief=" + data);
-  assert.equal(briefBridgeUrl("no full brief"), "https://briefbridge-bpxd.onrender.com");
   const padded = data.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - data.length % 4) % 4);
   const decoded = JSON.parse(Buffer.from(padded, "base64").toString("utf8"));
   assert.deepEqual(decoded, sections);
 });
 
+
+test("bulleted and numbered headings still parse as a brief", () => {
+  const variants = [
+    "- Project: Salon site",
+    "1. Project: Salon site",
+    "* Project: Salon site",
+  ];
+  for (const line of variants) {
+    const text = fullReply.replace("## Project\nSalon website", line);
+    const sections = extractBriefSections(text);
+    assert.ok(sections, `failed on: ${line}`);
+    assert.equal(sections.Project, "Salon site");
+  }
+});
+
+test("a reply without headings still rides in the link under Open questions", () => {
+  const url = briefBridgeUrl("A short answer with no headings");
+  assert.ok(url.includes("#brief="), "link dropped the reply");
+  const data = url.split("#brief=")[1];
+  const padded = data.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - data.length % 4) % 4);
+  const decoded = JSON.parse(Buffer.from(padded, "base64").toString("utf8"));
+  assert.equal(decoded["Open questions"], "A short answer with no headings");
+  assert.equal(decoded.Project, "Not specified");
+});
+
+test("a partial brief keeps found sections and fills the rest", () => {
+  const partial = "Project: Salon site\nGoal: More bookings\nSome other line";
+  const sections = extractBriefSections(partial);
+  assert.ok(sections);
+  assert.equal(sections.Project, "Salon site");
+  assert.equal(sections.Goal, "More bookings\nSome other line");
+  assert.equal(sections.Budget, "Not specified");
+});
