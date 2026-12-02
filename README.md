@@ -4,6 +4,11 @@
 
 BriefBridge is a browser-first open agentic website built for the Open Agentic Web Challenge. **Live site:** https://briefbridge-bpxd.onrender.com Its agent network runs in the visitor's browser using the Cognizant AI Lab reference runtime, while **Mozilla Otari** provides the visitor-selected LLM gateway.
 
+## How to test in 2 minutes
+
+1. Open **BriefBridge**: https://briefbridge-bpxd.onrender.com — the brief builder works without any key; type a project request and the assistant shapes it into a structured brief (an Otari key is only needed for the AI agents themselves).
+2. Open **ShopStart**, the partner site that calls BriefBridge peer-to-peer: https://shopstart-c1sc.onrender.com — tap **Try it**, approve the peer contact, watch the handoff bar tick, then **Open in BriefBridge** lands the same brief on the other site.
+
 ## What it does
 
 - Captures a project's objective, audience, scope, deliverables, constraints, timeline, budget, assumptions and open questions.
