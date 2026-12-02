@@ -7,7 +7,7 @@ BriefBridge is a browser-first open agentic website built for the Open Agentic W
 ## How to test in 2 minutes
 
 1. Open **BriefBridge**: https://briefbridge-bpxd.onrender.com — the brief builder works without any key; type a project request and the assistant shapes it into a structured brief (an Otari key is only needed for the AI agents themselves).
-2. Open **ShopStart**, the partner site that calls BriefBridge peer-to-peer: https://shopstart-c1sc.onrender.com — tap **Try it**, approve the peer contact, watch the handoff bar tick, then **Open in BriefBridge** lands the same brief on the other site.
+2. Open **ShopStart**, the partner site that calls BriefBridge peer-to-peer: https://shopstart-c1sc.onrender.com — tap **Try it**, approve the peer contact, watch the handoff bar tick, then **Open in BriefBridge** lands the same brief on the other site. The live handoff needs an Otari key on both sides; without one, watch the self-playing sample handoff right on the ShopStart homepage.
 
 ## What it does
 
