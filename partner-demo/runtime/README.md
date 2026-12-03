@@ -18,10 +18,10 @@ the runtime is edited. nsdeploy has no issue or pull request for this, so the ed
 here.
 
 With the edits, each action the site's settings file (`agent-manifest.json`) lists under
-`agentTools` becomes a `website_<name>` tool. Look-ups and undoable changes, such as
-filling in the booking form, run without asking. Only actions the site marks
-`irreversible`, like a booking, wait for the visitor to confirm. The AI model cannot
-change these marks.
+`agentTools` becomes a `website_<name>` tool. Only read-only look-ups and reversible
+edits, such as filling in the booking form, run straight away. Every action the site marks
+`irreversible`, like a booking, always waits for the visitor to confirm, and nothing is
+submitted without that confirmation. The AI model cannot change these marks.
 
 Linked sites need one more edit. When this site calls a partner site's network, that
 network runs in this visitor's browser and on their key. In nsdeploy's runtime, the
