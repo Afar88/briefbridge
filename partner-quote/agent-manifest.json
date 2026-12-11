@@ -1,0 +1,71 @@
+{
+  "brand": "QuoteScout \u2014 Brief estimate partner",
+  "networks": [
+    {
+      "name": "quotescout_network",
+      "front_man": "quotescout_coordinator",
+      "hocon": "./quotescout_network.network.json",
+      "description": "Turn a finished project brief into a clearly labelled rough estimate of price, timeline and skills.",
+      "tags": [
+        "open-agentic-website",
+        "estimate",
+        "project-brief",
+        "briefbridge"
+      ],
+      "sample_queries": [
+        "Estimate this finished bakery website brief.",
+        "What price range, timeline and skills does this app brief suggest?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://briefbridge-bpxd.onrender.com"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "QuoteScout contacts only BriefBridge after the visitor approves the partner card."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "quotescout_network",
+        "front_man": "quotescout_coordinator",
+        "aliases": [
+          "quotescout_network",
+          "quotescout_coordinator",
+          "QuoteScout"
+        ],
+        "url": "quotescout_network"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "quotescout_network",
+    "front_man": "quotescout_coordinator",
+    "available": false,
+    "reason": "QuoteScout serves static browser files. Its network runs in the visitor's browser and no MCP server is hosted."
+  },
+  "theme": {
+    "primary": "#8fd3ff"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

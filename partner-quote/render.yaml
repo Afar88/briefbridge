@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: briefbridge-quotescout
+    runtime: node
+    plan: free
+    branch: main
+    rootDir: partner-quote
+    autoDeploy: true
+    buildCommand: npm ci && npm run check
+    startCommand: node server.mjs
+    healthCheckPath: /health

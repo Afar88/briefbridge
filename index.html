@@ -26,6 +26,7 @@
         <a href="#assistant">Assistant</a>
         <a href="#workspace">Builder</a>
         <a href="#saved-library">Saved</a>
+        <a href="/proof">Proof</a>
       <a href="#otari">Otari</a>
       </nav>
     </div>
@@ -149,6 +150,8 @@
                 <label class="field"><span>Next steps</span><textarea name="nextSteps" rows="2" placeholder="One per line"></textarea></label>
               </div>
             </details>
+            <label class="field checkbox-field proof-optin"><input id="proof-opt-in" name="proofOptIn" type="checkbox"> <span>Show this brief on the public proof page</span></label>
+            <p class="fine-print optin-note">Off by default. Team tests are labelled separately and never count as real use.</p>
             <div class="form-actions">
               <button class="button button-primary" type="submit">Save brief</button>
               <div class="secondary-actions">
@@ -184,7 +187,7 @@ Your brief appears here as you type.</pre>
           <section class="card saved-panel" id="saved-library" aria-labelledby="saved-library-heading">
             <div class="card-head"><h3 id="saved-library-heading">Saved briefs</h3><span class="pill" id="saved-count">00</span></div>
             <div id="saved-briefs" class="saved-list"><p class="empty-state">No saved briefs yet.</p></div>
-            <p class="fine-print">Saved in this browser only. Export to back up.</p>
+            <p class="fine-print">Saved in this browser. Share links are read-only and can be switched off here.</p>
           </section>
         </aside>
       </div>

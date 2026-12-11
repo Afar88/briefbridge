@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071326">
+  <meta name="description" content="QuoteScout turns a finished BriefBridge brief into a clearly labelled rough estimate of price, timeline and skills.">
+  <title>QuoteScout — Estimate a finished brief</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./pocket-style.css">
+  <script type="module" src="./site.js"></script>
+  <script type="module" src="./pocket-style.js"></script>
+</head>
+<body data-pocket-site="quotescout">
+  <a class="skip-link" href="#quote-tool">Skip to the estimate tool</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="QuoteScout home"><span class="brand-mark" aria-hidden="true">Q</span><span>QuoteScout</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#quote-tool">Estimate</a>
+        <a href="#assistant">Agent</a>
+        <a href="#partner-result">Result</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">BriefBridge partner agent</p>
+        <h1 id="hero-title">From finished brief to <em>rough estimate.</em></h1>
+        <p class="lede">Paste a finished brief or a BriefBridge share link. With your consent, QuoteScout returns a price range, timeline estimate and skills needed — clearly labelled as an estimate.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#quote-tool">Estimate a brief</a>
+          <a class="button button-outline" href="#assistant">Open the agent</a>
+        </div>
+        <p class="hero-note" id="discovery-status">Checking BriefBridge discovery…</p>
+      </div>
+      <figure class="hero-card sample-card" aria-label="QuoteScout estimate example">
+        <div class="hero-card-top"><span class="mono">BriefBridge → QuoteScout</span><span class="tag">Estimate</span></div>
+        <ul class="sample-brief mono" aria-hidden="true">
+          <li>Price range · $1,500–$3,000 USD</li>
+          <li>Timeline · 3–5 weeks</li>
+          <li>Skills · designer, developer, QA</li>
+        </ul>
+        <p class="receipt-line sample-receipt">Rough estimate · not a quote</p>
+      </figure>
+    </section>
+
+    <section class="container section" id="quote-tool" aria-labelledby="quote-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Visitor-controlled</p>
+          <h2 id="quote-heading" class="section-title">Estimate a finished brief</h2>
+          <p class="section-lede">Nothing is sent to a partner until you tick consent and press the button.</p>
+        </div>
+      </div>
+      <div class="card quote-tool-card">
+        <label class="field"><span>Finished brief or BriefBridge share link</span><textarea id="quote-input" rows="9" placeholder="Paste the finished brief, exported JSON, Markdown, or a https://briefbridge-bpxd.onrender.com/share/... link"></textarea></label>
+        <label class="consent-row"><input id="quote-consent" type="checkbox"> <span>I consent to QuoteScout reading this brief and, when using the agent, sending project details to BriefBridge for normalization. Do not include private or confidential details.</span></label>
+        <div class="form-actions"><button class="button button-primary" id="estimate-button" type="button">Get estimate</button></div>
+        <p class="notice" id="quote-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="assistant" class="band" aria-labelledby="assistant-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">QuoteScout agent</p>
+            <h2 id="assistant-heading" class="section-title">Discuss the estimate with the agent</h2>
+            <p class="section-lede">Uses the same bring-your-own-key Otari setup as BriefBridge. BriefBridge is discovered through its public agent manifest and network JSON.</p>
+          </div>
+        </div>
+        <p id="assistant-status" class="status-line" role="status">Loading QuoteScout. The estimate tool above still works without an AI key.</p>
+        <div class="assistant-shell">
+          <div id="agent-app" aria-label="QuoteScout assistant">
+            <div data-ns-slot="header"></div>
+            <details class="assistant-settings">
+              <summary><span class="step-num">1</span> Connect your AI key</summary>
+              <p class="settings-tip">Paste your key here, not in chat.</p>
+              <div data-ns-slot="settings"></div>
+            </details>
+            <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+          </div>
+        </div>
+        <p class="fine-print">Your key goes to your chosen AI provider only.</p>
+        <p class="fine-print">BriefBridge receives project details only after you approve the partner consent card.</p>
+      </div>
+    </section>
+
+    <section class="container partner-result" id="partner-result" hidden aria-labelledby="partner-result-title">
+      <div class="result-topline"><p class="eyebrow">Estimate result</p><span class="source-label">Made by QuoteScout</span></div>
+      <h2 id="partner-result-title" class="section-title">Rough estimate</h2>
+      <p class="result-note">This is a rough, non-binding estimate only — not a quote, contract or offer.</p>
+      <pre class="result-text" id="partner-result-text"></pre>
+      <p class="receipt-line" id="partner-receipt" hidden></p>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand brand-small" href="#top"><span class="brand-mark" aria-hidden="true">Q</span><span>QuoteScout</span></a>
+      <p>Discovers and works with BriefBridge through public agent manifests.</p>
+    </div>
+  </footer>
+</body>
+</html>

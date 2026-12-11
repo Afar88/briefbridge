@@ -17,6 +17,7 @@ const server = http.createServer(async (req,res) => {
     const target = path.resolve(root, "." + decoded);
     if (target !== root && !target.startsWith(root + path.sep)) { res.writeHead(403); res.end("Forbidden"); return; }
     let file = target;
+    if (/^\/share\/[A-Za-z0-9_-]{8,120}$/.test(decoded)) file = path.join(root, "share", "index.html");
     try { if ((await stat(file)).isDirectory()) file = path.join(file,"index.html"); }
     catch { res.writeHead(404); res.end("Not found"); return; }
     const real = await realpath(file);

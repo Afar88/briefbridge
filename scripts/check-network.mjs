@@ -65,8 +65,18 @@ for (const [label, pattern] of [
 ]) {
   if (!pattern.test(renderConfig)) fail("Render must configure " + label + ".");
 }
-if (/^\s+plan:/m.test(renderConfig)) {
+const staticRenderBlock = renderConfig.split("\n  - type: web")[0];
+if (/^\s+plan:/m.test(staticRenderBlock)) {
   fail("Render static sites use the platform's default static-site plan; do not set a service plan.");
+}
+if (!/source:\s*\/share\/\*[\s\S]*?destination:\s*\/share\/index\.html/.test(renderConfig)) {
+  fail("Render must rewrite share links to the read-only share page.");
+}
+for (const [label, pattern] of [
+  ["free proof API service", /name:\s*briefbridge-proof-api[\s\S]*?plan:\s*free[\s\S]*?startCommand:\s*node server\.mjs/],
+  ["free QuoteScout service", /name:\s*briefbridge-quotescout[\s\S]*?plan:\s*free[\s\S]*?startCommand:\s*node server\.mjs/]
+]) {
+  if (!pattern.test(renderConfig)) fail("Render must configure " + label + ".");
 }
 const renderHeaderBlocks = path => {
   const marker = "      - path: " + path;
@@ -149,10 +159,21 @@ for (const path of [
   "runtime/sandbox-worker.js", "runtime/ui.js", "site-actions.js", "read-aloud.js",
   "site.js", "links.json", "agent-mcp.json", "bridge/action-bridge.html",
   "bridge/agent-manifest.json", ".well-known/nsdeploy.json",
-  ".well-known/nsdeploy-agent.json"
+  ".well-known/nsdeploy-agent.json", "proof/index.html", "proof/proof.js",
+  "share/index.html", "share/share.js", "proof-api.js", "api/server.mjs",
+  "partner-quote/agent-manifest.json", "partner-quote/quotescout_network.network.json",
+  "partner-quote/site.js", "partner-quote/server.mjs"
 ]) {
   try { await readFile(resolve(root, path)); }
   catch { fail(`Required public file is missing: ${path}`); }
+}
+
+const publicLinks = await readJson("links.json");
+if (!publicLinks.networks?.quotescout_network?.url?.includes("quotescout_network")) {
+  fail("links.json must publish QuoteScout so other agents can find it.");
+}
+if (!publicLinks.networks?.quotescout_network?.manifest?.endsWith("/agent-manifest.json")) {
+  fail("links.json must point to QuoteScout's agent manifest.");
 }
 
 if (process.exitCode) process.exit(process.exitCode);

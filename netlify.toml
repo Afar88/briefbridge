@@ -10,3 +10,9 @@
   to = "/briefbridge_network.network.json"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/share/*"
+  to = "/share/index.html"
+  status = 200
+  force = true

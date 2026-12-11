@@ -1,0 +1,13 @@
+{
+  "name": "quotescout-partner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check ./server.mjs && node --check ./site.js && node --check ./brief-handoff.js && node --check ./estimate.js && node --check ./discovery.js && node --check ./proof-api.js && node ./scripts/check-json.mjs && node --test ./tests/*.test.mjs",
+    "build": "npm run check"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

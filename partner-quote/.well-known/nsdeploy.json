@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "quotescout_network",
+      "front_man": "quotescout_coordinator",
+      "aliases": [
+        "quotescout_network",
+        "quotescout_coordinator",
+        "QuoteScout"
+      ],
+      "url": "quotescout_network"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

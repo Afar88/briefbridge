@@ -38,3 +38,31 @@ services:
       - type: rewrite
         source: /briefbridge_network
         destination: /briefbridge_network.network.json
+      - type: rewrite
+        source: /share/*
+        destination: /share/index.html
+  - type: web
+    name: briefbridge-proof-api
+    runtime: node
+    plan: free
+    branch: main
+    autoDeploy: true
+    rootDir: api
+    buildCommand: npm ci
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://briefbridge-bpxd.onrender.com,https://shopstart-c1sc.onrender.com,https://briefbridge-quotescout.onrender.com
+  - type: web
+    name: briefbridge-quotescout
+    runtime: node
+    plan: free
+    branch: main
+    autoDeploy: true
+    rootDir: partner-quote
+    buildCommand: npm ci && npm run check
+    startCommand: node server.mjs
+    healthCheckPath: /health
