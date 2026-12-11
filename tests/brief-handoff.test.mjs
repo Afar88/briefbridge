@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   BRIEF_HANDOFF_HEADINGS, decodeBriefHandoff, encodeBriefHandoff,
-  formValuesFromBriefSections, readBriefHandoffHash,
+  formValuesFromBriefSections, readBriefHandoffHash, readBriefHandoffRef,
 } from "../brief-handoff.js";
 
 const sample = {
@@ -27,6 +27,10 @@ test("handoff encodes and decodes all nine sections as UTF-8 base64url", () => {
   assert.match(encoded, /^[A-Za-z0-9_-]+$/);
   assert.deepEqual(decodeBriefHandoff(encoded), data);
   assert.deepEqual(readBriefHandoffHash("#brief=" + encoded), data);
+  const ref = "shopstartRef123";
+  assert.deepEqual(readBriefHandoffHash(`#brief=${encoded}&ref=${ref}`), data);
+  assert.equal(readBriefHandoffRef(`#brief=${encoded}&ref=${ref}`), ref);
+  assert.equal(readBriefHandoffRef(`#brief=${encoded}&ref=bad+input`), "");
   assert.equal(BRIEF_HANDOFF_HEADINGS.length, 9);
 });
 test("malformed, empty, oversized and incomplete data is ignored", () => {
@@ -54,6 +58,7 @@ test("page handoff fills text fields without saving and removes the fragment", a
   assert.match(source, /history\.replaceState/);
   assert.match(source, /field\.value = value/);
   assert.match(source, /Brief from ShopStart\. Check it, then save\./);
+  assert.match(source, /sessionStorage\?\.setItem\("briefbridge\.intakeSource\.v1", "shopstart"\)/);
   assert.match(source, /form\.dispatchEvent\(new Event\("input",\s*\{ bubbles: true \}\)\)/);
   assert.doesNotMatch(source, /App\.page\.fillBriefForm|localStorage|innerHTML|createElement\("pre"\)/);
   const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
@@ -63,8 +68,9 @@ test("page handoff fills text fields without saving and removes the fragment", a
 
 test("valid ShopStart handoff updates the live preview and exports without saving", async () => {
   const stored = new Map();
+  const sessionStored = new Map();
   const originalGlobals = new Map(
-    ["document", "window", "localStorage", "FormData", "CustomEvent"]
+    ["document", "window", "localStorage", "sessionStorage", "FormData", "CustomEvent"]
       .map(key => [key, globalThis[key]])
   );
 
@@ -150,6 +156,11 @@ test("valid ShopStart handoff updates the live preview and exports without savin
     setItem: (key, value) => stored.set(key, String(value)),
     removeItem: key => stored.delete(key),
   };
+  const sessionStorage = {
+    getItem: key => sessionStored.has(key) ? sessionStored.get(key) : null,
+    setItem: (key, value) => sessionStored.set(key, String(value)),
+    removeItem: key => sessionStored.delete(key),
+  };
   class FakeFormData {
     constructor() {}
     *entries() {
@@ -164,11 +175,11 @@ test("valid ShopStart handoff updates the live preview and exports without savin
   }
 
   try {
-    Object.assign(globalThis, { document, window, localStorage, FormData: FakeFormData, CustomEvent: FakeCustomEvent });
+    Object.assign(globalThis, { document, window, localStorage, sessionStorage, FormData: FakeFormData, CustomEvent: FakeCustomEvent });
     const { App } = await import("../app.js?shopstart-handoff-regression");
     const sections = { ...sample };
     const encoded = encodeBriefHandoff(sections);
-    location.hash = "#brief=" + encoded;
+    location.hash = "#brief=" + encoded + "&ref=shopstartRef123";
 
     await import("../brief-handoff-ui.js?shopstart-handoff-regression");
 
@@ -185,6 +196,8 @@ test("valid ShopStart handoff updates the live preview and exports without savin
     assert.equal(location.hash, "");
     assert.equal(window.history.lastUrl, "/?source=shopstart");
     assert.ok(stored.has("briefbridge.draft.v1"));
+    assert.equal(sessionStored.get("briefbridge.intakeSource.v1"), "shopstart");
+    assert.equal(sessionStored.get("briefbridge.handoffRef.v1"), "shopstartRef123");
     assert.equal(App.page.savedBriefIds().length, 0);
     assert.equal(stored.has("briefbridge.saved.v1"), false);
   } finally {

@@ -60,6 +60,7 @@ function rateLimited(req) {
 }
 const bool = value => value === true;
 const idOrNull = value => typeof value === "string" && /^[A-Za-z0-9_-]{8,120}$/.test(value) ? value : null;
+const clientRefOrNull = value => typeof value === "string" && /^[A-Za-z0-9_-]{8,120}$/.test(value) ? value : null;
 const uuidOrNull = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null;
 
 export function createServer(store, env = process.env) {
@@ -79,6 +80,7 @@ export function createServer(store, env = process.env) {
             briefsMade: proof.real.briefsMade,
             shared: proof.real.shared,
             sentToPartners: proof.real.sentToPartners,
+            shopstartBriefs: proof.real.shopstartBriefs,
             optedInBriefs: proof.real.optedInBriefs.map(publicBrief),
           },
           teamTests: {
@@ -103,12 +105,17 @@ export function createServer(store, env = process.env) {
       if (url.pathname === "/api/briefs") {
         const checked = validateBrief(body.brief);
         if (!checked.ok) { send(res, 400, { error: checked.reason }, headers); return; }
+        const source = String(body.source || "briefbridge").trim().toLowerCase();
+        if (!["briefbridge", "shopstart"].includes(source)) { send(res, 400, { error: "valid brief source required" }, headers); return; }
+        if (body.clientRef != null && body.clientRef !== "" && !clientRefOrNull(body.clientRef)) { send(res, 400, { error: "valid clientRef required" }, headers); return; }
         const row = await store.createBrief({
           brief: checked.brief,
           publicOptIn: bool(body.publicOptIn),
           teamTest: bool(body.teamTest),
+          source,
+          clientRef: clientRefOrNull(body.clientRef) || "",
         });
-        send(res, 201, { id: row.id, createdAt: row.created_at, teamTest: bool(body.teamTest) }, headers); return;
+        send(res, row.deduplicated ? 200 : 201, { id: row.id, createdAt: row.created_at, teamTest: bool(body.teamTest), deduplicated: !!row.deduplicated }, headers); return;
       }
       if (url.pathname === "/api/shares") {
         const checked = validateBrief(body.brief);

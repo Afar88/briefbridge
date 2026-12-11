@@ -102,6 +102,7 @@ h2 { margin-bottom: var(--space-1); font-size: clamp(1.65rem, 5vw, 2.25rem); fon
 .result-topline .eyebrow { margin: 0; }
 .source-label { display: inline-flex; min-height: 44px; align-items: center; padding-inline: .9rem; border-radius: 999px; background: var(--red); color: var(--red-ink); font-size: .85rem; font-weight: 950; }
 .result-note { margin-block: var(--space-2); color: var(--ink-soft); font-weight: 750; }
+.proof-note { margin: 0 0 var(--space-2); color: var(--muted); font-size: .85rem; font-weight: 650; }
 .result-text { max-width: 100%; margin: 0 0 var(--space-3); padding: var(--space-2); overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; border: 1px solid var(--line); border-radius: .75rem; background: var(--field); color: var(--ink); font: 500 1rem/1.65 var(--font); }
 .next-step { padding-block: var(--space-5); }
 .next-step p { max-width: 620px; color: var(--muted); font-weight: 600; }

@@ -60,7 +60,7 @@ assert.equal(linkWellKnown.exports?.[0]?.front_man, "shopstart_coordinator");
 assert.equal(agentWellKnown.protocol, "nsdeploy-agent-mcp/v1");
 assert.equal(agentWellKnown.available, false);
 assert.equal(packageJson.type, "module");
-assert.equal(packageJson.scripts?.check, "node --check ./site.js && node --check ./brief-handoff.js && node ./scripts/check-json.mjs && node --test ./tests/*.test.mjs");
+assert.equal(packageJson.scripts?.check, "node --check ./site.js && node --check ./brief-handoff.js && node --check ./proof-api.js && node ./scripts/check-json.mjs && node --test ./tests/*.test.mjs");
 
 const sampleBrief = [
   "## Project", "Salon website",
@@ -81,10 +81,13 @@ assert.equal(isStructuredBrief(sampleBrief), true, "new BriefBridge headings mus
 assert.equal(isStructuredBrief(sampleBrief.replace("## Budget", "## Extras")), false, "an incomplete reply must not be labelled a structured brief");
 
 assert.ok(html.includes('Made by BriefBridge'), "result panel must identify BriefBridge as the source");
+assert.match(html, /Briefs created through ShopStart also count anonymously under Real use, marked as coming from ShopStart\./);
 assert.match(html, /class="button button-primary open-briefbridge"[\s\S]*?href="https:\/\/briefbridge-bpxd\.onrender\.com"/);
 assert.match(html, /class="button button-primary open-briefbridge"[\s\S]*?target="_blank" rel="noopener noreferrer"/);
 assert.match(siteSource, /resultText\.textContent = text/, "the full peer text must be shown safely");
 assert.match(siteSource, /isStructuredBrief\(text\)/);
+assert.match(siteSource, /registerShopStartBriefForProof/);
+assert.match(siteSource, /clientRef: handoffRef/);
 assert.doesNotMatch(siteSource, /innerHTML/, "peer reply must not be rendered as HTML");
 
 assert.match(byokSource, /localStorage\.setItem\(STORE_KEY, JSON\.stringify\(normalized\)\)/);

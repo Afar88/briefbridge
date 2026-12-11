@@ -64,13 +64,24 @@ export function encodeBriefHandoff(value) {
   return toBase64Url(JSON.stringify(sections));
 }
 
-export function briefBridgeUrl(value) {
+export function makeBriefHandoffRef() {
+  const bytes = new Uint8Array(18);
+  globalThis.crypto?.getRandomValues?.(bytes);
+  if (!bytes.some(Boolean)) return `ref${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.replace(/[^A-Za-z0-9_-]/g, "x");
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+export function briefBridgeUrl(value, handoffRef = "") {
   // The reply always rides in the link: as structured sections when headings
   // are found, otherwise in full under Open questions so nothing is lost.
   const sections = extractBriefSections(value)
     || { ...Object.fromEntries(REQUIRED_BRIEF_HEADINGS.map(name => [name, "Not specified"])),
          "Open questions": String(value ?? "").trim() || "Not specified" };
-  return BRIEFBRIDGE_URL + "/#brief=" + encodeBriefHandoff(sections);
+  const ref = /^[A-Za-z0-9_-]{8,120}$/.test(handoffRef) ? `&ref=${handoffRef}` : "";
+  const search = typeof globalThis.location?.search === "string" ? globalThis.location.search : "";
+  const hash = typeof globalThis.location?.hash === "string" ? globalThis.location.hash : "";
+  const teamTest = new URLSearchParams(search).get("team_test") === "1" || hash.includes("team_test=1");
+  return BRIEFBRIDGE_URL + (teamTest ? "/?team_test=1" : "/") + "#brief=" + encodeBriefHandoff(sections) + ref;
 }
 
 export function briefBridgePeerText(event) {

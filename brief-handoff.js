@@ -56,7 +56,14 @@ export function decodeBriefHandoff(encoded) {
 export function readBriefHandoffHash(hash) {
   const prefix = "#brief=";
   if (typeof hash !== "string" || !hash.startsWith(prefix)) return null;
-  return decodeBriefHandoff(hash.slice(prefix.length));
+  return decodeBriefHandoff(hash.slice(prefix.length).split("&")[0]);
+}
+export function readBriefHandoffRef(hash) {
+  const prefix = "#brief=";
+  if (typeof hash !== "string" || !hash.startsWith(prefix)) return "";
+  const parts = hash.slice(prefix.length).split("&").slice(1);
+  const value = parts.find(part => part.startsWith("ref="))?.slice(4) || "";
+  return /^[A-Za-z0-9_-]{8,120}$/.test(value) ? value : "";
 }
 export function formValuesFromBriefSections(sections) {
   if (!isPlainObject(sections)) return null;

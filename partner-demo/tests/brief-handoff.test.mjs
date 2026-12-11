@@ -5,6 +5,7 @@ import {
   briefBridgeUrl,
   encodeBriefHandoff,
   extractBriefSections,
+  makeBriefHandoffRef,
 } from "../brief-handoff.js";
 
 const fullReply = [
@@ -49,6 +50,14 @@ test("handoff encodes the nine sections as base64url JSON in the fragment", () =
   const padded = data.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - data.length % 4) % 4);
   const decoded = JSON.parse(Buffer.from(padded, "base64").toString("utf8"));
   assert.deepEqual(decoded, sections);
+});
+
+test("handoff links can carry a deduplication reference", () => {
+  const ref = makeBriefHandoffRef();
+  assert.match(ref, /^[A-Za-z0-9_-]{8,120}$/);
+  const url = briefBridgeUrl(fullReply, ref);
+  assert.ok(url.includes(`&ref=${ref}`), "handoff ref missing from link");
+  assert.equal(briefBridgeUrl(fullReply, "bad+ref").includes("&ref="), false);
 });
 
 

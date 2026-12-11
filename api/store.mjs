@@ -14,13 +14,27 @@ export class MemoryStore {
   }
   async init() {}
   async close() {}
-  async createBrief({ brief, publicOptIn = false, teamTest = false }) {
+  async createBrief({ brief, publicOptIn = false, teamTest = false, source = "briefbridge", clientRef = "" }) {
+    if (clientRef) {
+      const existing = [...this.briefs.values()].find(row => row.client_ref === clientRef);
+      if (existing) {
+        if (publicOptIn) {
+          existing.public_opt_in = true;
+          existing.title = brief.title;
+          existing.project_type = brief.projectType;
+          existing.brief = brief;
+        }
+        return { ...existing, deduplicated: true };
+      }
+    }
     const id = crypto.randomUUID();
     const row = {
       id,
       created_at: new Date().toISOString(),
       team_test: !!teamTest,
       public_opt_in: !!publicOptIn,
+      source,
+      client_ref: clientRef || null,
       title: brief.title,
       project_type: brief.projectType,
       brief,
@@ -74,6 +88,7 @@ export class MemoryStore {
         briefsMade: briefs.filter(row => !row.team_test).length,
         shared: shares.filter(row => !row.team_test).length,
         sentToPartners: events.filter(row => !row.team_test).length,
+        shopstartBriefs: briefs.filter(row => !row.team_test && row.source === "shopstart").length,
         optedInBriefs: briefs.filter(row => !row.team_test && row.public_opt_in).sort(sortNewest).slice(0, 20),
       },
       teamTests: {
@@ -102,10 +117,15 @@ export class PostgresStore {
         created_at timestamptz NOT NULL DEFAULT now(),
         team_test boolean NOT NULL DEFAULT false,
         public_opt_in boolean NOT NULL DEFAULT false,
+        source text NOT NULL DEFAULT 'briefbridge',
+        client_ref text,
         title text NOT NULL,
         project_type text NOT NULL,
         brief jsonb NOT NULL
       );
+      ALTER TABLE briefs ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'briefbridge';
+      ALTER TABLE briefs ADD COLUMN IF NOT EXISTS client_ref text;
+      CREATE UNIQUE INDEX IF NOT EXISTS briefs_client_ref_unique ON briefs(client_ref) WHERE client_ref IS NOT NULL;
       CREATE TABLE IF NOT EXISTS shares (
         id text PRIMARY KEY,
         brief_id uuid REFERENCES briefs(id) ON DELETE SET NULL,
@@ -129,14 +149,28 @@ export class PostgresStore {
     `);
   }
   async close() { await this.pool.end(); }
-  async createBrief({ brief, publicOptIn = false, teamTest = false }) {
+  async createBrief({ brief, publicOptIn = false, teamTest = false, source = "briefbridge", clientRef = "" }) {
     const id = crypto.randomUUID();
     const { rows } = await this.pool.query(
-      `INSERT INTO briefs (id, team_test, public_opt_in, title, project_type, brief)
-       VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-      [id, !!teamTest, !!publicOptIn, brief.title, brief.projectType, brief],
+      `INSERT INTO briefs (id, team_test, public_opt_in, source, client_ref, title, project_type, brief)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+       ON CONFLICT (client_ref) WHERE client_ref IS NOT NULL DO NOTHING
+       RETURNING *`,
+      [id, !!teamTest, !!publicOptIn, source, clientRef || null, brief.title, brief.projectType, brief],
     );
-    return rows[0];
+    if (rows[0]) return rows[0];
+    if (clientRef) {
+      if (publicOptIn) {
+        const updated = await this.pool.query(
+          `UPDATE briefs SET public_opt_in=true, title=$2, project_type=$3, brief=$4 WHERE client_ref=$1 RETURNING *`,
+          [clientRef, brief.title, brief.projectType, brief],
+        );
+        if (updated.rows[0]) return { ...updated.rows[0], deduplicated: true };
+      }
+      const existing = await this.pool.query(`SELECT * FROM briefs WHERE client_ref=$1`, [clientRef]);
+      if (existing.rows[0]) return { ...existing.rows[0], deduplicated: true };
+    }
+    throw new Error("brief could not be registered");
   }
   async createShare({ brief, briefId = null, teamTest = false }) {
     const id = randomId(24);
@@ -174,6 +208,7 @@ export class PostgresStore {
         (SELECT count(*)::int FROM briefs WHERE NOT team_test) AS "briefsMade",
         (SELECT count(*)::int FROM shares WHERE NOT team_test) AS "shared",
         (SELECT count(*)::int FROM partner_events WHERE NOT team_test) AS "sentToPartners",
+        (SELECT count(*)::int FROM briefs WHERE NOT team_test AND source='shopstart') AS "shopstartBriefs",
         (SELECT count(*)::int FROM briefs WHERE team_test) AS "teamTestCount"`),
       this.pool.query(`SELECT * FROM briefs WHERE NOT team_test AND public_opt_in ORDER BY created_at DESC LIMIT 20`),
       this.pool.query(`SELECT * FROM briefs WHERE team_test ORDER BY created_at DESC LIMIT 20`),
@@ -183,6 +218,7 @@ export class PostgresStore {
         briefsMade: counts.rows[0].briefsMade,
         shared: counts.rows[0].shared,
         sentToPartners: counts.rows[0].sentToPartners,
+        shopstartBriefs: counts.rows[0].shopstartBriefs,
         optedInBriefs: opted.rows,
       },
       teamTests: {

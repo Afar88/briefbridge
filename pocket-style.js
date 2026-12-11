@@ -142,7 +142,7 @@
     source.replaceWith(button);
     infoButtons.push(button);
   }
-  $$(".hero-note, .fine-print, .settings-tip, .section-lede, .field small").forEach(convertInfoSource);
+  $$(".hero-note, .fine-print:not(.optin-note), .settings-tip, .section-lede, .field small").forEach(convertInfoSource);
   const agentAppForInfo = $("#agent-app");
   if (agentAppForInfo) {
     const convertRuntimeHints = () => $$(".ns-hint", agentAppForInfo).forEach(convertInfoSource);

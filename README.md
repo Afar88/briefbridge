@@ -5,7 +5,7 @@
 3. In **Saved briefs**, press **Share**, copy the read-only link, then open it in a signed-out/private window.
 4. Open **QuoteScout**: https://briefbridge-quotescout.onrender.com
 5. Paste the share link, tick the consent box, and press **Get estimate**. The result must show a price range, timeline estimate and skills needed, all clearly labelled as a rough non-binding estimate.
-6. Open **Proof**: https://briefbridge-bpxd.onrender.com/proof and confirm **Real use** and **Team tests** are separate sections.
+6. Open **Proof**: https://briefbridge-bpxd.onrender.com/proof and confirm **Real use** and **Team tests** are separate sections. Real visitor saves count anonymously by default; brief text only appears when the visitor explicitly opts in.
 7. Optional AI agent test: open **AI model settings** on BriefBridge, ShopStart or QuoteScout, paste your own Otari-compatible key, and run the assistant. The key stays in your browser.
 
 # BriefBridge
@@ -40,10 +40,10 @@ Every saved brief has a **Share** button. Sharing copies only that brief into th
 
 `/proof` has two deliberately separate sections:
 
-1. **Real use** counts only non-test visitor activity: briefs made, shared, and sent to partner agents. Individual briefs appear only when the visitor ticks **Show this brief on the public proof page**. That opt-in is off by default. This section starts at zero and never uses seed, demo or team test data.
+1. **Real use** counts only non-test visitor activity: briefs made, shared, and sent to partner agents. Every real visitor save is counted anonymously by default; no brief text, name or contact details are shown for that count. Individual briefs appear only when the visitor ticks **Show this brief on the public proof page**. That opt-in is off by default, and the builder links directly to **See public proof**. Briefs created through ShopStart also count anonymously under Real use, marked as coming from ShopStart. This section starts at zero and never uses seed, demo or team test data.
 2. **Team tests** shows briefs created with the internal `team_test` testing flag. They carry a **Team test** badge and are counted separately, never added to Real use.
 
-The proof service is a small free Render Node service using Postgres when `DATABASE_URL` is configured. It never stores AI keys.
+The proof service is a small free Render Node service using Postgres when `DATABASE_URL` is configured. It never stores AI keys. ShopStart-created drafts are registered with `source=shopstart` and a random handoff reference; if the visitor opens the handoff in BriefBridge and saves it there, the same reference deduplicates the proof count instead of counting the brief twice.
 
 ## Local checks
 
