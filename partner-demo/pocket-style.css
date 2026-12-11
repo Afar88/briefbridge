@@ -22,7 +22,8 @@ button, input, select, textarea { font: inherit; }
 /* Shared compact header. */
 .topbar { position: sticky; top: 0; z-index: 25; background: rgba(5, 13, 27, .96); border-bottom: 1px solid var(--bb-line); backdrop-filter: blur(12px); }
 .topbar-inner { min-height: 62px !important; gap: 12px !important; }
-.topbar nav { display: none !important; }
+.topbar nav { display: flex !important; flex-wrap: wrap; min-width: 0; gap: 4px; }
+.topbar nav a { min-height: 44px; padding-inline: 10px; font-size: 14px; white-space: nowrap; }
 .topbar .brand { min-width: 0; }
 .bb-status-pill { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 6px 10px; border: 1px solid var(--bb-line-strong); border-radius: 999px; background: #10243d; color: var(--bb-muted); font-size: 11px; font-weight: 800; white-space: nowrap; }
 .bb-status-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--bb-muted); }
@@ -65,6 +66,8 @@ button, input, select, textarea { font: inherit; }
 .bb-screen .eyebrow, .bb-screen .hero h1 em, .bb-screen h1 em, .bb-screen .hero-card dt { color: var(--bb-lime) !important; }
 .bb-screen .tag, .bb-screen .source-label { border-color: rgba(197, 243, 107, .5); background: var(--bb-lime-wash); color: var(--bb-lime-bright); }
 .bb-screen .notice, .bb-screen .pill, .bb-screen .status-line { background: transparent; }
+.bb-screen .optin-note { display: block; color: var(--bb-muted); font-size: 12px; line-height: 1.4; }
+.bb-screen .proof-link { color: var(--bb-lime-bright); }
 .bb-screen .assistant-shell { padding: 12px; }
 .bb-screen #agent-app { --ns-primary: var(--bb-lime) !important; --ns-accent: var(--bb-lime) !important; --ns-user-fg: #14200f !important; --ns-border: var(--bb-line-strong) !important; --ns-muted: var(--bb-muted) !important; color-scheme: dark; }
 .bb-screen #agent-app .ns-send, .bb-screen #agent-app .ns-inputbar button, .bb-screen #agent-app .ns-settings-body button:not(.ghost), .bb-screen #agent-app .ns-w-btn, .bb-screen #agent-app .ns-linker-form button { background: var(--bb-lime) !important; color: #14200f !important; }
@@ -133,6 +136,10 @@ button, input, select, textarea { font: inherit; }
   .bb-screen .step-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bb-screen .workspace-grid { grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr) !important; }
   .bb-mascot { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .topbar nav { width: 100%; overflow: visible; padding-top: 4px; }
+  .topbar nav a { padding-inline: 7px; font-size: 13px; }
 }
 @media (max-width: 420px) {
   .topbar-inner { padding-inline: 12px !important; }
