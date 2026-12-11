@@ -18,7 +18,8 @@ function briefCard(row, team = false) {
   const meta = document.createElement("p");
   meta.className = "proof-meta";
   const date = row.createdAt ? new Date(row.createdAt).toLocaleString() : "Date unavailable";
-  meta.textContent = `${row.projectType || row.brief?.projectType || "Other"} · ${date}`;
+  const sourceLabel = row.source === "shopstart" ? " · From ShopStart" : "";
+  meta.textContent = `${row.projectType || row.brief?.projectType || "Other"} · ${date}${sourceLabel}`;
   const objective = document.createElement("p");
   objective.textContent = row.brief?.objective || "";
   card.append(head, meta, objective);
@@ -41,6 +42,7 @@ async function loadProof() {
     document.querySelector("#real-made").textContent = String(proof.real.briefsMade);
     document.querySelector("#real-shared").textContent = String(proof.real.shared);
     document.querySelector("#real-partners").textContent = String(proof.real.sentToPartners);
+    document.querySelector("#real-shopstart").textContent = String(proof.real.shopstartBriefs || 0);
     document.querySelector("#team-count").textContent = String(proof.teamTests.count);
     renderList(realList, proof.real.optedInBriefs, "No real visitor briefs have opted in yet.", false);
     renderList(teamList, proof.teamTests.briefs, "No team tests have been recorded yet.", true);

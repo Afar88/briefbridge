@@ -2,6 +2,8 @@ import { createBriefShare, disableBriefShare, isTeamTestMode, registerBriefForPr
 
 const STORE_KEY = "briefbridge.saved.v1";
 const DRAFT_KEY = "briefbridge.draft.v1";
+const INTAKE_SOURCE_KEY = "briefbridge.intakeSource.v1";
+const HANDOFF_REF_KEY = "briefbridge.handoffRef.v1";
 const SHARES_KEY = "briefbridge.shares.v1";
 
 // The project-type dropdown's own options, mirrored from index.html.
@@ -351,11 +353,33 @@ function currentProofOptIn() {
   return typeof document !== "undefined" && document.querySelector("#proof-opt-in")?.checked === true;
 }
 
-function queueProofRegistration(record, publicOptIn) {
+function currentIntakeSource() {
+  try {
+    return globalThis.sessionStorage?.getItem(INTAKE_SOURCE_KEY) === "shopstart" ? "shopstart" : "briefbridge";
+  } catch { return "briefbridge"; }
+}
+
+function currentHandoffRef() {
+  try {
+    const value = globalThis.sessionStorage?.getItem(HANDOFF_REF_KEY) || "";
+    return /^[A-Za-z0-9_-]{8,120}$/.test(value) ? value : "";
+  } catch { return ""; }
+}
+
+function clearIntakeSource() {
+  try {
+    globalThis.sessionStorage?.removeItem(INTAKE_SOURCE_KEY);
+    globalThis.sessionStorage?.removeItem(HANDOFF_REF_KEY);
+  } catch {}
+}
+
+function queueProofRegistration(record, publicOptIn, source = "briefbridge", clientRef = "") {
   if (typeof window === "undefined" || typeof fetch === "undefined") return Promise.resolve(null);
   const promise = registerBriefForProof(record.brief, {
     publicOptIn: !!publicOptIn,
     teamTest: isTeamTestMode(),
+    source,
+    clientRef,
   }).then(result => {
     if (result?.id) attachServerBriefId(record.id, result.id);
     return result;
@@ -414,7 +438,10 @@ export class App {
       if (!writeSaved(items)) {
         return { ok: false, reason: "This browser could not save the brief. Check available storage and try again." };
       }
-      queueProofRegistration(record, currentProofOptIn());
+      const intakeSource = currentIntakeSource();
+      const handoffRef = currentHandoffRef();
+      clearIntakeSource();
+      queueProofRegistration(record, currentProofOptIn(), intakeSource, handoffRef);
       window.dispatchEvent(new CustomEvent("briefbridge:saved", { detail: record }));
       return { ok: true, id: record.id, title: record.brief.title, createdAt: record.createdAt, teamTest: isTeamTestMode() };
     },
@@ -701,6 +728,7 @@ function init() {
       }
       const result = parseBriefJson(await file.text());
       if (!result.ok) throw new Error(result.reason);
+      clearIntakeSource();
       setFormValues(result.brief);
       const persisted = persistDraft(result.brief);
       renderPreview(result.brief);
@@ -717,6 +745,7 @@ function init() {
   });
   document.querySelector("#reset-form").addEventListener("click", () => {
     form.reset();
+    clearIntakeSource();
     let cleared = true;
     try { localStorage.removeItem(DRAFT_KEY); } catch { cleared = false; }
     renderPreview(readFormBrief());
@@ -742,6 +771,7 @@ function init() {
     if (open) {
       const item = App.page.getBrief(open.dataset.openBrief);
       if (item) {
+        clearIntakeSource();
         setFormValues(item.brief);
         persistDraft(item.brief);
         renderPreview(item.brief);
@@ -775,6 +805,7 @@ function init() {
   window.addEventListener("briefbridge:saved", renderSaved);
   window.addEventListener("briefbridge:deleted", renderSaved);
   document.querySelector("#fill-example").addEventListener("click", () => {
+    clearIntakeSource();
     setFormValues({
       title: "Brand launch campaign",
       client: "Northstar Studio",

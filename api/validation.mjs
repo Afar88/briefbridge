@@ -62,6 +62,7 @@ export function publicBrief(row) {
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.createdAt || row.created_at,
     title: row.title,
     projectType: row.project_type || row.projectType,
+    source: row.source === "shopstart" ? "shopstart" : "briefbridge",
     brief: row.brief,
   };
 }

@@ -32,10 +32,10 @@ async function request(path, options = {}) {
   return data;
 }
 
-export function registerBriefForProof(brief, { publicOptIn = false, teamTest = isTeamTestMode() } = {}) {
+export function registerBriefForProof(brief, { publicOptIn = false, teamTest = isTeamTestMode(), source = "briefbridge", clientRef = "" } = {}) {
   return request("/api/briefs", {
     method: "POST",
-    body: JSON.stringify({ brief, publicOptIn: !!publicOptIn, teamTest: !!teamTest }),
+    body: JSON.stringify({ brief, publicOptIn: !!publicOptIn, teamTest: !!teamTest, source, clientRef }),
   });
 }
 

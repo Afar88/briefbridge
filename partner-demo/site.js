@@ -1,6 +1,7 @@
 import { boot } from "./runtime/index.js";
 import { isStructuredBrief } from "./partner-result.js";
-import { briefBridgePeerText, briefBridgeUrl } from "./brief-handoff.js";
+import { briefBridgePeerText, briefBridgeUrl, extractBriefSections, makeBriefHandoffRef } from "./brief-handoff.js";
+import { registerShopStartBriefForProof } from "./proof-api.js";
 import { createHandoffTracker, playSample } from "./handoff-ui.js";
 
 const status = document.querySelector("#assistant-status");
@@ -17,6 +18,36 @@ const handoff = createHandoffTracker({
 });
 playSample(document.querySelector("#handoff-sample"));
 
+function proofLines(value) {
+  const items = String(value || "").split(/\r?\n/).map(item => item.replace(/^[-*•]\s*/, "").replace(/^\d+[.)]\s*/, "").trim()).filter(Boolean);
+  return items.length ? items.slice(0, 12) : ["Not specified"];
+}
+
+function proofBriefFromSections(sections) {
+  return {
+    title: sections.Project,
+    client: "",
+    projectType: "Web design",
+    objective: sections.Goal,
+    audience: sections.Audience,
+    scope: sections.Scope,
+    deliverables: proofLines(sections.Deliverables),
+    timeline: sections.Timeline,
+    budget: sections.Budget,
+    constraints: [],
+    assumptions: proofLines(sections.Assumptions),
+    openQuestions: proofLines(sections["Open questions"]),
+    nextSteps: [],
+  };
+}
+
+function registerShopStartProof(text, handoffRef) {
+  const sections = extractBriefSections(text);
+  if (!sections || !handoffRef) return;
+  registerShopStartBriefForProof(proofBriefFromSections(sections), { clientRef: handoffRef })
+    .catch(error => console.warn("BriefBridge proof registration failed", error.message));
+}
+
 function showPartnerReply(value, fromPeer = false) {
   const text = typeof value === "string"
     ? value
@@ -24,11 +55,13 @@ function showPartnerReply(value, fromPeer = false) {
   if (!text.trim()) return;
 
   const hasDraft = isStructuredBrief(text);
+  const handoffRef = hasDraft ? makeBriefHandoffRef() : "";
   resultText.textContent = text;
   resultNote.textContent = hasDraft
     ? "BriefBridge returned a draft. Review it before you use it."
     : "BriefBridge replied without a full brief. Open BriefBridge to finish it.";
-  resultLink.href = briefBridgeUrl(text);
+  resultLink.href = briefBridgeUrl(text, handoffRef);
+  if (hasDraft) registerShopStartProof(text, handoffRef);
   resultPanel.hidden = false;
   if (fromPeer) handoff.finish();
   resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });

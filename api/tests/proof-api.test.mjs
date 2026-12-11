@@ -55,23 +55,47 @@ test("share link create, read, and owner-only disable", async () => {
   } finally { await close(server, store); }
 });
 
-test("proof opt-in is off by default and team tests never count as real use", async () => {
+test("real briefs count anonymously by default while text stays opt-in and team tests separate", async () => {
   const { server, store, base } = await startApi();
   try {
-    assert.equal((await post(base, "/api/briefs", { brief })).status, 201);
-    assert.equal((await post(base, "/api/briefs", { brief, publicOptIn: true })).status, 201);
-    assert.equal((await post(base, "/api/briefs", { brief, publicOptIn: true, teamTest: true })).status, 201);
+    const anonymousBrief = { ...brief, title: "Anonymous counted brief" };
+    const optedInBrief = { ...brief, title: "Public opted-in brief" };
+    const shopstartBrief = { ...brief, title: "ShopStart anonymous brief" };
+    assert.equal((await post(base, "/api/briefs", { brief: anonymousBrief })).status, 201);
+    assert.equal((await post(base, "/api/briefs", { brief: optedInBrief, publicOptIn: true })).status, 201);
+    const shopstartFirst = await post(base, "/api/briefs", { brief: shopstartBrief, source: "shopstart", clientRef: "shopstartRef123" });
+    const shopstartDuplicate = await post(base, "/api/briefs", { brief: shopstartBrief, source: "shopstart", clientRef: "shopstartRef123" });
+    assert.equal(shopstartFirst.status, 201);
+    assert.equal(shopstartDuplicate.status, 200);
+    assert.equal((await shopstartDuplicate.json()).deduplicated, true);
+    const shopstartOptIn = await post(base, "/api/briefs", { brief: { ...shopstartBrief, title: "ShopStart owner opted in" }, publicOptIn: true, source: "shopstart", clientRef: "shopstartRef123" });
+    assert.equal(shopstartOptIn.status, 200);
+    assert.equal((await post(base, "/api/briefs", { brief, publicOptIn: true, teamTest: true, source: "shopstart" })).status, 201);
     assert.equal((await post(base, "/api/shares", { brief, teamTest: true })).status, 201);
     assert.equal((await post(base, "/api/partner-sends", { partner: "quotescout", teamTest: true })).status, 201);
 
     const response = await fetch(`${base}/api/proof`);
     assert.equal(response.status, 200);
     const proof = await response.json();
-    assert.equal(proof.real.briefsMade, 2);
+    assert.equal(proof.real.briefsMade, 3);
     assert.equal(proof.real.shared, 0);
     assert.equal(proof.real.sentToPartners, 0);
-    assert.equal(proof.real.optedInBriefs.length, 1);
+    assert.equal(proof.real.shopstartBriefs, 1);
+    assert.equal(proof.real.optedInBriefs.length, 2);
+    assert.deepEqual(proof.real.optedInBriefs.map(row => row.title).sort(), ["Public opted-in brief", "ShopStart owner opted in"]);
+    assert.equal(proof.real.optedInBriefs.some(row => row.title === "Anonymous counted brief"), false);
     assert.equal(proof.teamTests.count, 1);
     assert.equal(proof.teamTests.briefs[0].badge, "Team test");
+  } finally { await close(server, store); }
+});
+
+test("unknown brief sources are rejected instead of polluting proof labels", async () => {
+  const { server, store, base } = await startApi();
+  try {
+    const response = await post(base, "/api/briefs", { brief, source: "unknown-partner" });
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /source/);
+    const badRef = await post(base, "/api/briefs", { brief, source: "shopstart", clientRef: "bad+ref" });
+    assert.equal(badRef.status, 400);
   } finally { await close(server, store); }
 });
