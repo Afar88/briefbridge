@@ -43,11 +43,11 @@ Render auto-deploys these services from `main`; verify deploy commit SHAs after 
 - [x] Demo narration plan is prepared in `docs/DEMO_SCRIPT.md`.
 - [x] Responsive screenshots exist for 360px, 390px and 1440px widths.
 - [x] Five live team-test briefs are documented in `docs/TEAM_TESTS.md` and badged as Team tests.
-- [ ] Update the public Devpost page with QuoteScout, share links and proof separation.
-- [ ] Replace or update the YouTube demo so it includes QuoteScout/share/proof.
-- [ ] Confirm the final video is under two minutes and uses the entrant's own voice.
-- [ ] Confirm the public Devpost page links to BriefBridge, ShopStart, QuoteScout, `/proof`, and the GitHub repository.
-- [ ] Confirm that the project is open source and the upstream runtime license is included.
+- [x] Public Devpost page updated with QuoteScout, share links, anonymous proof separation, current source archive, current screenshot and new gallery images.
+- [x] YouTube demo replaced with the QuoteScout/share/proof version: https://youtu.be/GuyYgfCFYAg (public, 1:54).
+- [ ] Confirm the final video uses the entrant's own voice. The currently uploaded replacement is under two minutes but uses synthetic narration; re-record with the entrant's voice if strict compliance is required.
+- [x] Public Devpost page links to BriefBridge, ShopStart, QuoteScout, `/proof`, and the GitHub repository.
+- [x] Project is open source and the upstream runtime license is included.
 
 ## Otari-specific fields
 
