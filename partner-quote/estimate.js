@@ -80,8 +80,8 @@ export function estimateBrief(input) {
   else { skills.add("Web designer"); skills.add("Frontend developer"); }
   if (brand) skills.add("Brand designer");
   if (content) { skills.add("Copywriter"); skills.add("Content strategist"); }
-  if (/seo|search/.test(text)) skills.add("SEO specialist");
-  if (/payment|donation|checkout|order/.test(text)) skills.add("Payments integrator");
+  if (/\bseo\b|\bsearch\b/.test(text)) skills.add("SEO specialist");
+  if (/\b(payment|payments|donation|donations|checkout|order|orders)\b/.test(text)) skills.add("Payments integrator");
   if (!skills.size) skills.add("Project designer");
   return {
     priceRange: `$${low.toLocaleString()}–$${high.toLocaleString()} USD`,

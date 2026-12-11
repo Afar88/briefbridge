@@ -212,12 +212,14 @@ h1 em,.section-title em{font-style:normal;color:var(--lime)}
 .proof-counts div{border:1px solid #e3e9f2;border-radius:14px;padding:16px;background:#f8fbff}
 .proof-counts strong{display:block;font-size:30px;line-height:1;color:#10254f}
 .proof-counts span{display:block;margin-top:5px;color:#60708a;font-size:13px}
-.team-proof{border-color:#f3c86b;background:#fffdf7}
+.team-proof{border-color:#f3c86b;background:#fffdf7;color:#182542}
+.team-proof h2,.team-proof p{color:#182542}
 .test-pill,.team-badge{background:#fff1c2!important;color:#7a4b00!important;border:1px solid #efc76b}
 .real-badge{background:#e8f7ee;color:#146c35;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800}
 .team-badge{border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800}
 .proof-list{display:grid;gap:12px;margin-top:16px}
-.proof-brief{border:1px solid #e3e9f2;border-radius:12px;padding:14px;background:#fff}
+.proof-brief{border:1px solid #e3e9f2;border-radius:12px;padding:14px;background:#fff;color:#182542}
+.proof-brief strong,.proof-brief p{color:#182542}
 .proof-brief-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .proof-meta{margin:4px 0 8px;color:#68788f;font-size:13px}
 .shared-card{max-width:860px;margin:24px auto;padding:26px}

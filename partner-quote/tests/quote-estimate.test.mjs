@@ -46,3 +46,13 @@ test("share id extractor accepts BriefBridge share URLs", () => {
   assert.equal(extractShareId("https://briefbridge-bpxd.onrender.com/share/abcDEF_1234567890xy"), "abcDEF_1234567890xy");
   assert.equal(extractShareId("not a share link"), "");
 });
+test("reorder wording alone does not add payment integration skills", () => {
+  const estimate = estimateBrief({
+    title: "Inventory tracker",
+    projectType: "Software / product",
+    objective: "Track stock and supplier reorder needs",
+    deliverables: ["Stock dashboard", "Supplier reorder list view"],
+    constraints: ["Do not include point-of-sale payment integration in the first version"],
+  });
+  assert.equal(estimate.skillsNeeded.includes("Payments integrator"), false);
+});
