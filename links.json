@@ -1,6 +1,13 @@
 {
   "version": 1,
   "networks": {
-    "briefbridge_network": {}
+    "briefbridge_network": {},
+    "quotescout_network": {
+      "origin": "https://briefbridge-quotescout.onrender.com",
+      "manifest": "https://briefbridge-quotescout.onrender.com/agent-manifest.json",
+      "url": "https://briefbridge-quotescout.onrender.com/quotescout_network",
+      "front_man": "quotescout_coordinator",
+      "description": "Rough price, timeline and skills estimates for finished briefs."
+    }
   }
 }

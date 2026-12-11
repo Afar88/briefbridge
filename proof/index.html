@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071326">
+  <meta name="description" content="Public proof of real BriefBridge use, separated clearly from team tests.">
+  <title>BriefBridge proof — real use and team tests</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/proof/proof.js"></script>
+</head>
+<body class="proof-page">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="BriefBridge home"><span class="brand-mark" aria-hidden="true">B</span><span>BriefBridge</span></a>
+      <nav aria-label="Main navigation"><a href="/">Home</a><a href="/proof">Proof</a></nav>
+    </div>
+  </header>
+  <main class="container section proof-main">
+    <p class="eyebrow">Public proof</p>
+    <h1 class="section-title">Use, separated honestly.</h1>
+    <p class="section-lede">Real visitor activity and the team's own test briefs are counted separately. Test data is never mixed into real use.</p>
+    <p class="notice" id="proof-status" role="status">Loading proof…</p>
+
+    <section class="card proof-section" aria-labelledby="real-use-heading">
+      <div class="card-head"><h2 id="real-use-heading">Real use</h2><span class="pill">Visitors only</span></div>
+      <p>This section only counts briefs created by real visitors. It starts at zero and never includes seed, demo or team test data. Visitors must tick “Show this brief on the public proof page” before a brief appears here; that choice is off by default.</p>
+      <div class="proof-counts" aria-label="Real use counts">
+        <div><strong id="real-made">0</strong><span>briefs made</span></div>
+        <div><strong id="real-shared">0</strong><span>shared</span></div>
+        <div><strong id="real-partners">0</strong><span>sent to partner agents</span></div>
+      </div>
+      <div id="real-briefs" class="proof-list"></div>
+    </section>
+
+    <section class="card proof-section team-proof" aria-labelledby="team-tests-heading">
+      <div class="card-head"><h2 id="team-tests-heading">Team tests</h2><span class="pill test-pill">Team test</span></div>
+      <p>These are briefs deliberately created by the BriefBridge team while testing the live product. They are labelled, counted separately, and never added to the Real use numbers.</p>
+      <div class="proof-counts" aria-label="Team test counts">
+        <div><strong id="team-count">0</strong><span>team test briefs</span></div>
+      </div>
+      <div id="team-briefs" class="proof-list"></div>
+    </section>
+  </main>
+</body>
+</html>

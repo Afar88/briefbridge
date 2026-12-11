@@ -12,7 +12,19 @@
       "url": "briefbridge_network"
     }
   ],
-  "imports": [],
+  "imports": [
+    {
+      "network": "quotescout_network",
+      "front_man": "quotescout_coordinator",
+      "aliases": [
+        "quotescout_network",
+        "quotescout_coordinator",
+        "QuoteScout"
+      ],
+      "url": "https://briefbridge-quotescout.onrender.com/quotescout_network",
+      "manifest": "https://briefbridge-quotescout.onrender.com/agent-manifest.json"
+    }
+  ],
   "link_updates": {
     "mode": "browser-local"
   }

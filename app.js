@@ -1,5 +1,8 @@
+import { createBriefShare, disableBriefShare, isTeamTestMode, registerBriefForProof, shareUrlFor } from "./proof-api.js";
+
 const STORE_KEY = "briefbridge.saved.v1";
 const DRAFT_KEY = "briefbridge.draft.v1";
+const SHARES_KEY = "briefbridge.shares.v1";
 
 // The project-type dropdown's own options, mirrored from index.html.
 const PROJECT_TYPE_OPTIONS = ["Marketing", "Branding", "Web design", "Software / product", "Content creation", "Event", "Research", "Other"];
@@ -300,6 +303,72 @@ function writeSaved(items) {
   }
 }
 
+const pendingProofRegistrations = new Map();
+
+function readShareIndex() {
+  try {
+    const value = JSON.parse(localStorage.getItem(SHARES_KEY) || "{}");
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+}
+
+function writeShareIndex(index) {
+  try {
+    localStorage.setItem(SHARES_KEY, JSON.stringify(index));
+    return true;
+  } catch { return false; }
+}
+
+function sharesForBrief(briefId) {
+  return readShareIndex()[briefId] || [];
+}
+
+function activeShareForBrief(briefId) {
+  return sharesForBrief(briefId).find(item => item.active) || null;
+}
+
+function addShareRecord(briefId, record) {
+  const index = readShareIndex();
+  index[briefId] = [record, ...(index[briefId] || [])].slice(0, 10);
+  writeShareIndex(index);
+}
+
+function markShareDisabled(briefId, shareId) {
+  const index = readShareIndex();
+  index[briefId] = (index[briefId] || []).map(item => item.shareId === shareId ? { ...item, active: false, disabledAt: new Date().toISOString() } : item);
+  writeShareIndex(index);
+}
+
+function attachServerBriefId(localId, serverBriefId) {
+  const items = readSaved();
+  const item = items.find(entry => entry.id === localId);
+  if (!item) return;
+  item.serverBriefId = serverBriefId;
+  writeSaved(items);
+}
+
+function currentProofOptIn() {
+  return typeof document !== "undefined" && document.querySelector("#proof-opt-in")?.checked === true;
+}
+
+function queueProofRegistration(record, publicOptIn) {
+  if (typeof window === "undefined" || typeof fetch === "undefined") return Promise.resolve(null);
+  const promise = registerBriefForProof(record.brief, {
+    publicOptIn: !!publicOptIn,
+    teamTest: isTeamTestMode(),
+  }).then(result => {
+    if (result?.id) attachServerBriefId(record.id, result.id);
+    return result;
+  }).catch(error => ({ error: error.message || "Proof service unavailable" }));
+  pendingProofRegistrations.set(record.id, promise);
+  promise.finally(() => pendingProofRegistrations.delete(record.id));
+  return promise;
+}
+
+export function waitForProofRegistration(id) {
+  return pendingProofRegistrations.get(id) || Promise.resolve(null);
+}
+
 function makeId() {
   return globalThis.crypto?.randomUUID?.() || `brief-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -345,8 +414,9 @@ export class App {
       if (!writeSaved(items)) {
         return { ok: false, reason: "This browser could not save the brief. Check available storage and try again." };
       }
+      queueProofRegistration(record, currentProofOptIn());
       window.dispatchEvent(new CustomEvent("briefbridge:saved", { detail: record }));
-      return { ok: true, id: record.id, title: record.brief.title, createdAt: record.createdAt };
+      return { ok: true, id: record.id, title: record.brief.title, createdAt: record.createdAt, teamTest: isTeamTestMode() };
     },
     checkDeleteBrief(id) {
       const item = readSaved().find(entry => entry.id === id);
@@ -455,6 +525,7 @@ function renderSaved() {
   for (const item of items) {
     const card = document.createElement("article");
     card.className = "saved-item";
+    card.dataset.briefId = item.id;
     const open = document.createElement("button");
     open.type = "button";
     open.className = "saved-open";
@@ -464,14 +535,105 @@ function renderSaved() {
     const meta = document.createElement("span");
     meta.textContent = `${item.brief.projectType} · ${new Date(item.createdAt).toLocaleDateString()}`;
     open.append(heading, meta);
+
+    const share = document.createElement("button");
+    share.type = "button";
+    share.className = "share-button";
+    share.dataset.shareBrief = item.id;
+    share.textContent = "Share";
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "icon-button";
     remove.dataset.deleteBrief = item.id;
     remove.setAttribute("aria-label", `Delete ${item.brief.title}`);
     remove.textContent = "×";
-    card.append(open, remove);
+
+    const row = document.createElement("div");
+    row.className = "saved-item-row";
+    row.append(open, share, remove);
+    card.append(row);
+
+    const activeShare = activeShareForBrief(item.id);
+    if (activeShare) {
+      const sharePanel = document.createElement("div");
+      sharePanel.className = "share-panel";
+      const link = document.createElement("a");
+      link.href = activeShare.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Open read-only link";
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "button button-outline button-small";
+      copy.dataset.copyShare = activeShare.url;
+      copy.textContent = "Copy";
+      const disable = document.createElement("button");
+      disable.type = "button";
+      disable.className = "button button-quiet button-small";
+      disable.dataset.disableShare = activeShare.shareId;
+      disable.dataset.briefId = item.id;
+      disable.textContent = "Switch off";
+      sharePanel.append(link, copy, disable);
+      card.append(sharePanel);
+    }
     list.append(card);
+  }
+}
+
+async function createShareForBrief(briefId) {
+  const item = App.page.getBrief(briefId);
+  const notice = document.querySelector("#form-notice");
+  if (!item) return;
+  const existing = activeShareForBrief(briefId);
+  if (existing) {
+    notice.textContent = "This brief already has an active read-only link.";
+    notice.className = "notice success";
+    return;
+  }
+  notice.textContent = "Creating a read-only share link…";
+  notice.className = "notice";
+  try {
+    await waitForProofRegistration(item.id);
+    const current = App.page.getBrief(briefId);
+    const created = await createBriefShare(item.brief, {
+      briefId: current?.serverBriefId || "",
+      teamTest: isTeamTestMode(),
+    });
+    const url = shareUrlFor(created.id);
+    addShareRecord(briefId, {
+      shareId: created.id,
+      ownerToken: created.ownerToken,
+      url,
+      active: true,
+      createdAt: created.createdAt || new Date().toISOString(),
+    });
+    notice.textContent = "Read-only share link created.";
+    notice.className = "notice success";
+    renderSaved();
+  } catch (error) {
+    notice.textContent = error.message || "The share link could not be created.";
+    notice.className = "notice";
+  }
+}
+
+async function disableShareForBrief(briefId, shareId) {
+  const record = sharesForBrief(briefId).find(item => item.shareId === shareId);
+  const notice = document.querySelector("#form-notice");
+  if (!record?.ownerToken) {
+    notice.textContent = "This browser does not hold the owner key for that share link.";
+    notice.className = "notice";
+    return;
+  }
+  try {
+    await disableBriefShare(shareId, record.ownerToken);
+    markShareDisabled(briefId, shareId);
+    notice.textContent = "Share link switched off.";
+    notice.className = "notice success";
+    renderSaved();
+  } catch (error) {
+    notice.textContent = error.message || "The share link could not be switched off.";
+    notice.className = "notice";
   }
 }
 
@@ -501,11 +663,20 @@ function init() {
     persistDraft(draft);
     renderPreview(draft);
   });
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     const result = App.page.saveBrief(readFormBrief());
     const notice = document.querySelector("#form-notice");
-    notice.textContent = result.ok ? "Brief saved to this browser." : result.reason;
+    if (result.ok) {
+      notice.textContent = "Brief saved to this browser. Syncing public proof…";
+      notice.className = "notice";
+      const proofResult = await waitForProofRegistration(result.id);
+      notice.textContent = proofResult?.error
+        ? "Brief saved to this browser, but public proof is temporarily unavailable."
+        : "Brief saved to this browser.";
+    } else {
+      notice.textContent = result.reason;
+    }
     notice.className = result.ok ? "notice success" : "notice";
     renderSaved();
   });
@@ -556,6 +727,18 @@ function init() {
   document.querySelector("#saved-briefs").addEventListener("click", event => {
     const open = event.target.closest("[data-open-brief]");
     const remove = event.target.closest("[data-delete-brief]");
+    const share = event.target.closest("[data-share-brief]");
+    const copy = event.target.closest("[data-copy-share]");
+    const disable = event.target.closest("[data-disable-share]");
+    if (share) createShareForBrief(share.dataset.shareBrief);
+    if (copy) {
+      navigator.clipboard?.writeText(copy.dataset.copyShare).then(() => {
+        const notice = document.querySelector("#form-notice");
+        notice.textContent = "Share link copied.";
+        notice.className = "notice success";
+      });
+    }
+    if (disable) disableShareForBrief(disable.dataset.briefId, disable.dataset.disableShare);
     if (open) {
       const item = App.page.getBrief(open.dataset.openBrief);
       if (item) {

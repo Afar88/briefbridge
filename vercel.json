@@ -82,6 +82,14 @@
     {
       "source": "/briefbridge_network",
       "destination": "/briefbridge_network.network.json"
+    },
+    {
+      "source": "/share/(.*)",
+      "destination": "/share/index.html"
+    },
+    {
+      "source": "/proof",
+      "destination": "/proof/index.html"
     }
   ]
 }

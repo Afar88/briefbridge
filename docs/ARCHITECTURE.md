@@ -34,3 +34,8 @@
 - No server-side public MCP facade.
 - No third-party partner network configured.
 - AI output must be reviewed; it is not a contract, legal opinion, binding quote or delivery guarantee.
+## Partner and proof architecture
+
+BriefBridge, ShopStart and QuoteScout are separate browser-first agent websites. They discover and call one another through public `agent-manifest.json` files, network JSON definitions and link metadata. Partner execution still happens in the visitor's browser with the visitor's own model key; no partner receives a server-side AI key.
+
+Share links and `/proof` use a separate small proof API. The API stores only briefs/events explicitly sent by the browser, randomizes share IDs, hashes owner tokens, separates `team_test` records from real use, and exposes opted-in public proof data without exposing owner tokens.
