@@ -1,77 +1,85 @@
 # BriefBridge — Devpost submission draft
 
-> **Clarity before the work begins.** Turn scattered project requests into clear, reviewable briefs.
+> **Clarity before the work begins.** Turn scattered project requests into clear, reviewable briefs — then share them, estimate them, and prove real use without exposing visitors.
 
-## Project description
+## Inspiration
 
-A project can begin with only a vague message: a client has an idea, but the goal, audience, scope, deliverables, timeline and budget are still unclear. Teams then spend time chasing context, making assumptions and correcting avoidable misunderstandings.
+Small businesses lose work to unclear requests: a client says “I need a website” and weeks of back-and-forth follow before anyone knows the scope. We wanted an agentic web where one website can clarify the work, another can pick that brief up, and a third can help estimate it — without a central platform owning the visitor’s data or AI key.
 
-**BriefBridge is a browser-first project-intake assistant that turns incomplete requests into structured project briefs.** A visitor can fill in the brief manually or work with a two-agent network. The coordinator clarifies the request, asks for missing information and delegates scope organization to a brief-architecture specialist. The result separates confirmed information from assumptions and open questions so people can agree on what the work actually involves before it begins.
+## What it does
 
-BriefBridge is designed for freelancers, creative teams, small businesses and clients who need a clearer starting point—not another complicated project-management system.
+BriefBridge is a browser-first open agentic website. A visitor describes a project in plain words; a coordinator agent and a brief-architecture specialist run in the visitor’s browser and produce a structured brief: project, goal, audience, scope, deliverables, timeline, budget, assumptions and open questions.
 
-## How it works
+- Briefs save only after explicit confirmation — nothing is saved silently.
+- Saved briefs can be exported as Markdown or JSON and imported again for review.
+- Every saved brief can create a read-only share link with a random, unguessable ID. The owner can switch that link off from the browser that created it.
+- ShopStart, a second independently styled agentic website, discovers BriefBridge through the public manifest, asks permission to contact it, and can hand a brief across sites.
+- QuoteScout, a third agentic website, discovers the same public network and turns a finished brief or BriefBridge share link into a clearly labelled rough estimate: price range, timeline and skills needed. It is explicitly non-binding — not a quote, contract or offer.
+- The public `/proof` page separates honest evidence into two sections: Real use and Team tests. Real visitor saves count anonymously by default; brief text appears publicly only when a visitor explicitly opts in. Team tests are badged and never added to Real use.
+- Briefs created through ShopStart also count anonymously under Real use, marked as coming from ShopStart.
+- Every AI run ends with a receipt line: model used, time taken, tokens and the Otari request ID — only real values Otari returns.
 
-1. **Start with the rough request.** Describe the project in ordinary language or use the structured intake form.
-2. **Clarify what is missing.** The coordinator asks focused follow-up questions rather than silently filling gaps.
-3. **Organize the scope.** A specialist agent structures the objective, audience, deliverables, constraints, timeline, budget, assumptions and open questions.
-4. **Review before saving.** The visitor checks the proposed brief. Agent-driven save and delete actions require an explicit browser confirmation.
-5. **Keep and reuse the result.** Briefs are saved locally in the visitor's browser, can be exported as Markdown or JSON, and previously exported JSON briefs can be imported for review and reuse.
+## How we built it
 
-The agents are instructed not to invent prices, dates, deliverables, approvals or client facts. BriefBridge prepares a working brief; it does not sign contracts, collect payments or guarantee project outcomes.
+- The Cognizant AI Lab reference runtime executes the agent network in the visitor’s browser — there is no server-side agent making hidden decisions.
+- Mozilla Otari provides the LLM gateway through BYOK: visitors paste their own key, the site reads the live model catalog and picks a published chat model. The key is not embedded in the repository or public manifests.
+- BriefBridge publishes `agent-manifest.json`, `.well-known` discovery resources, network JSON and `links.json`. ShopStart and QuoteScout use those public discovery resources rather than hard-coded shortcuts.
+- Share links and proof counting use a small free Render Node service backed by free Neon Postgres. The service never stores AI keys.
+- Three independently styled sites — BriefBridge, ShopStart and QuoteScout — communicate through public manifests and explicit visitor consent.
 
-## What makes it an open agentic website
+## Challenges
 
-BriefBridge publishes a machine-readable agent manifest and a portable JSON agent network, alongside the browser runtime and an interface for people to interact with the agents. Its network is designed to be discoverable and callable by other conforming agentic websites.
+- Otari retires published models, so no model could be hard-coded — the sites filter the live catalog to chat-suitable models and refuse anything else with a plain-language note.
+- Peer calls between sites needed explicit approval cards and a compact, peer-safe brief format that survives heading variations.
+- Share links had to be useful without becoming public-by-default: the IDs are random, pages are read-only, and owner tokens remain in the creating browser.
+- Public proof had to avoid fake traction. Counting is anonymous by default, public text is opt-in, and team tests are labelled separately instead of being presented as users.
+- ShopStart-originated briefs needed a handoff reference so the same brief is not counted twice if the visitor opens it in BriefBridge and saves it there.
+- Mobile navigation had to remain visible and tappable on narrow phones while preserving the desktop layout.
 
-The website uses the Cognizant AI Lab Open Agentic Web reference runtime to validate and run the network in the visitor's browser. Mozilla Otari is the model gateway. Visitors configure their own provider credentials in the browser rather than relying on a secret embedded in the website.
+## Accomplishments
 
-Website actions are deliberately scoped. The public network definition does not expose a visitor's local saved briefs, and changes to the local library require browser confirmation.
+- Three live agentic websites — BriefBridge, ShopStart and QuoteScout — discover and work with each other through open web manifests.
+- A genuine BYOK story: the same sites work with a visitor’s own Otari-compatible key and published chat model.
+- Read-only, revocable brief sharing without accounts.
+- A proof page that starts Real use at zero, counts real visitor activity anonymously by default, and keeps the team’s own tests visibly separate.
+- A working cross-site path from rough request → structured brief → share link → rough estimate.
+- Responsive navigation verified at phone widths as well as desktop.
 
-## Built with
+## What we learned
 
-- **Open web technologies:** HTML, CSS and JavaScript.
-- **Cognizant AI Lab Open Agentic Web runtime:** browser-based agent-network validation and execution.
-- **Mozilla Otari:** OpenAI-compatible model routing with visitor-provided credentials.
-- **Render:** public static hosting for the website, runtime and discovery resources.
+The agentic web works when trust is explicit: BYOK for credentials, approval cards for peer calls, confirmation before saves, revocable sharing, and honest separation of real use from team tests. Browsers are a real runtime for multi-agent work when discovery and consent are part of the design.
+
+## What's next
+
+- More partner sites joining the network over the public manifests.
+- Richer handoffs — attachments, revisions and estimate feedback between peers.
+- Stronger anonymization and retention controls for the proof service.
+- More local-language and accessibility improvements for small-business users.
+
+## Using Mozilla Otari
+
+Otari account email: destinymomobu@gmail.com
+
+A problem we faced with Otari and how it could improve: Otari's published TTS model (`alibaba/qwen3-tts`) returned server errors on our key, so Read aloud falls back to a working TTS model and then the device voice. Clearer per-model availability information in the catalog — or errors that say whether a model is retired, unavailable or misconfigured — would have saved real debugging time.
+
+## Try it out
+
+- BriefBridge: https://briefbridge-bpxd.onrender.com
+- ShopStart: https://shopstart-c1sc.onrender.com
+- QuoteScout: https://briefbridge-quotescout.onrender.com
+- Public proof: https://briefbridge-bpxd.onrender.com/proof
+- Source code: https://github.com/Afar88/briefbridge
 
 ## Privacy and responsible behaviour
 
-- Drafts and saved briefs remain in the visitor's browser; this version has no cloud account or sync.
-- Messages and page context sent to the assistant are processed by the model provider selected by the visitor.
-- API credentials are not embedded in the repository or public agent manifest.
-- The coordinator distinguishes confirmed facts, assumptions and unanswered questions.
-- Agent-driven save and delete operations require an explicit browser confirmation.
-- BriefBridge does not provide legal advice, binding quotes, contracts, payments or guaranteed delivery dates.
+- Drafts remain in the visitor’s browser until the visitor chooses to save or share.
+- Saved briefs count anonymously on the public proof page by default; anonymous counts do not show brief text, names or contact details.
+- A brief’s words appear publicly only if the visitor ticks **Show this brief on the public proof page**. That opt-in is off by default.
+- Shared pages are read-only and show only the brief the owner chose to share.
+- Messages and page context sent to an assistant are processed by the model provider selected by the visitor.
+- API credentials are not embedded in the repository or public agent manifests.
+- QuoteScout estimates are rough and non-binding; BriefBridge does not provide legal advice, contracts, payments or guaranteed delivery dates.
 
-## Try BriefBridge
+## Built with
 
-**Live website:** https://briefbridge-bpxd.onrender.com
-
-**Source code:** https://github.com/Afar88/briefbridge
-
-Open the website, create a project brief manually, or configure your own Otari credentials in AI model settings to try the assistant. Never share an API key in a screenshot, repository, issue or chat.
-
----
-
-## Internal completion notes — remove before public submission
-
-- [ ] Complete a successful live Otari request using a visitor-owned key.
-- [ ] Demonstrate the coordinator delegating to the brief specialist.
-- [ ] Demonstrate missing-information questions and a grounded structured brief.
-- [ ] Demonstrate browser confirmation before an agent-driven save.
-- [ ] Verify manifest, network JSON, runtime and bridge resources from a second origin.
-- [ ] Test on a current desktop browser and a phone.
-- [ ] Capture clean screenshots with no API key or private client data visible.
-- [ ] Record an entrant-narrated YouTube demo under two minutes.
-- [ ] Confirm all claims above match the final deployed build before submitting.
-
-### Suggested 90-second video sequence
-
-- **0:00–0:12:** Show a vague project request and explain the problem.
-- **0:12–0:28:** Open BriefBridge and show the manual intake form.
-- **0:28–0:55:** Use the assistant to clarify the request and show coordinator/specialist collaboration.
-- **0:55–1:12:** Review the structured brief and confirm the save action.
-- **1:12–1:30:** Show the public manifest/network resources and explain the open-agentic-web design.
-
-The final video must show the live project in a browser and include the entrant's own explanation. Do not use AI-generated narration.
+`agentic` `api` `cognizant` `css3` `html5` `javascript` `mozilla` `neuro-san` `open` `otari` `postgresql` `render` `rest` `web`
