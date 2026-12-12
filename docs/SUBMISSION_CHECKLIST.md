@@ -44,7 +44,7 @@ Render auto-deploys these services from `main`; verify deploy commit SHAs after 
 - [x] Responsive screenshots exist for 360px, 390px and 1440px widths.
 - [x] Five live team-test briefs are documented in `docs/TEAM_TESTS.md` and badged as Team tests.
 - [x] Public Devpost page updated with QuoteScout, share links, anonymous proof separation, current source archive, current screenshot and new gallery images.
-- [x] YouTube demo replaced with the entrant-voice QuoteScout/share/proof version: https://youtu.be/zw9dwNcvhWo (public, 1:50).
+- [x] YouTube demo replaced with the entrant-voice QuoteScout/share/proof version: https://youtu.be/ZLPqPIKuycQ (public, 1:48).
 - [x] Final video uses the entrant's own voice and is under two minutes.
 - [x] Public Devpost page links to BriefBridge, ShopStart, QuoteScout, `/proof`, and the GitHub repository.
 - [x] Project is open source and the upstream runtime license is included.
