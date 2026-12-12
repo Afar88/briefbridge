@@ -20,6 +20,7 @@ Live sites:
 - ShopStart: https://shopstart-c1sc.onrender.com
 - QuoteScout: https://briefbridge-quotescout.onrender.com
 - Public proof: https://briefbridge-bpxd.onrender.com/proof
+- Demo video with entrant voiceover: https://youtu.be/zw9dwNcvhWo
 
 ## What it does
 
