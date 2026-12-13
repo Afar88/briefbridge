@@ -1,12 +1,12 @@
 # How to test in 2 minutes
 
 1. Open **BriefBridge**: https://briefbridge-bpxd.onrender.com
-2. Fill the brief builder (or use **Load a sample**) and press **Save brief**.
-3. In **Saved briefs**, press **Share**, copy the read-only link, then open it in a signed-out/private window.
-4. Open **QuoteScout**: https://briefbridge-quotescout.onrender.com
-5. Paste the share link, tick the consent box, and press **Get estimate**. The result must show a price range, timeline estimate and skills needed, all clearly labelled as a rough non-binding estimate.
-6. Open **Proof**: https://briefbridge-bpxd.onrender.com/proof and confirm **Real use** and **Team tests** are separate sections. Real visitor saves count anonymously by default; brief text only appears when the visitor explicitly opts in.
-7. Optional AI agent test: open **AI model settings** on BriefBridge, ShopStart or QuoteScout, paste your own Otari-compatible key, and run the assistant. The key stays in your browser.
+2. Add your own Otari-compatible key in **AI model settings** if you want to test the AI assistant. The key stays in your browser.
+3. Fill the brief builder or use **Load a sample**, then press **Save brief**.
+4. In **Saved briefs**, press **Share**, copy the read-only link, and open it in a signed-out/private window.
+5. Open **QuoteScout**: https://briefbridge-quotescout.onrender.com
+6. Paste the share link, tick the consent box, and press **Get estimate**. The result must show a price range, timeline estimate and skills needed, all clearly labelled as a rough non-binding estimate.
+7. Open **Proof**: https://briefbridge-bpxd.onrender.com/proof and confirm **Real use** and **Team tests** are separate sections. Real visitor saves count anonymously by default; brief text only appears when the visitor explicitly opts in.
 
 # BriefBridge
 
