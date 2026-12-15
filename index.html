@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BriefBridge — rough requests in, clear briefs out</title>
+<meta name="description" content="BriefBridge turns rough project requests into clear, reviewable briefs. Open agentic sites: build a brief, share it, get a rough estimate, and see honest proof of real use.">
+<meta property="og:title" content="BriefBridge — rough requests in, clear briefs out">
+<meta property="og:description" content="Open agentic sites that turn rough project requests into clear, reviewable briefs.">
+<meta name="theme-color" content="#0d3b66">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d3b66'/%3E%3Cpath d='M8 44h48M14 44V30M50 44V30M14 30q18-18 36 0' stroke='%23c6f16d' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0d3b66;        /* blueprint blue */
+  --ink-deep:#082a4b;
+  --line:rgba(214,234,255,.16);
+  --line-strong:rgba(214,234,255,.38);
+  --chalk:#eaf3ff;
+  --chalk-dim:#a9c3df;
+  --paper:#f4efe2;      /* drafting paper */
+  --paper-ink:#14324f;
+  --lime:#c6f16d;       /* signal accent */
+  --amber:#ffb347;
+  --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--chalk);background:var(--ink-deep);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{max-width:100%;display:block}
+.wrap{width:min(1080px,100% - 40px);margin-inline:auto}
+.grid-bg{
+  background-color:var(--ink);
+  background-image:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px),
+    linear-gradient(rgba(214,234,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(214,234,255,.06) 1px,transparent 1px);
+  background-size:96px 96px,96px 96px,24px 24px,24px 24px;
+}
+.tag{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.tag::before{content:"// ";color:var(--chalk-dim)}
+h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,6vw,2.6rem);margin:.35em 0 .5em}
+p{margin:0 0 1em}
+section{padding:72px 0}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:rgba(8,42,75,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:.01em}
+.brand svg{width:28px;height:28px}
+.top nav a{font-family:var(--mono);font-size:.78rem;text-decoration:none;color:var(--chalk-dim);margin-left:18px}
+.top nav a:hover{color:var(--lime)}
+.top nav .hide-sm{display:none}
+
+/* hero */
+.hero{padding:56px 0 40px;position:relative;overflow:hidden;border-bottom:1px solid var(--line-strong)}
+.hero h1{font-size:clamp(2.3rem,10vw,4.4rem);font-weight:800;margin:.3em 0 .35em}
+.hero h1 .hl{color:var(--lime)}
+.lede{font-size:clamp(1.05rem,4.2vw,1.3rem);color:var(--chalk);max-width:40ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 8px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:6px;font-weight:650;text-decoration:none;border:1.5px solid var(--line-strong);background:rgba(8,42,75,.55);font-size:.98rem}
+.btn:hover{border-color:var(--lime);color:var(--lime)}
+.btn.primary{background:var(--lime);color:var(--ink-deep);border-color:var(--lime)}
+.btn.primary:hover{background:#d8ff8a;color:var(--ink-deep)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.bridge-art{margin-top:36px;border-top:1px dashed var(--line-strong);padding-top:18px}
+.bridge-art .dims{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--chalk-dim);margin-top:8px;gap:8px}
+.bridge-art .dims b{color:var(--lime);font-weight:500}
+
+/* problem */
+.paper{background:var(--paper);color:var(--paper-ink)}
+.paper .tag{color:#2f6b12}
+.paper .tag::before{color:#7d8ea1}
+.problem-grid{display:grid;gap:22px}
+.note{font-family:var(--mono);font-size:.92rem;background:#fffdf6;border:1px solid #d8cfb8;border-radius:6px;padding:18px 18px 14px;position:relative;transform:rotate(-1deg);box-shadow:0 8px 0 -4px #e5dcc5}
+.note .scrawl{color:#8a7a5a}
+.note s{color:#a0533f}
+.arrow-down{font-family:var(--mono);text-align:center;color:#7d8ea1;font-size:.8rem}
+.brief{background:#fff;border:1.5px solid var(--paper-ink);border-radius:6px;padding:18px}
+.brief dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.95rem}
+.brief dt{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:#5a7088;padding-top:3px}
+.brief dd{margin:0}
+.caption{font-family:var(--mono);font-size:.72rem;color:#7d8ea1;margin-top:8px}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px;counter-reset:s}
+.step{border:1px solid var(--line-strong);border-radius:8px;padding:22px 20px 18px;background:rgba(8,42,75,.5);position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);font-size:.78rem;color:var(--ink-deep);background:var(--lime);padding:3px 8px;border-radius:3px;position:absolute;top:-11px;left:18px}
+.step h3{font-size:1.25rem;margin:4px 0 8px}
+.step p{color:var(--chalk-dim);margin:0}
+.step code{font-family:var(--mono);font-size:.85em;color:var(--chalk)}
+
+/* sites */
+.sites{display:grid;gap:18px;margin-top:26px}
+.site{border:1.5px solid var(--line-strong);border-radius:8px;overflow:hidden;background:var(--ink-deep);display:flex;flex-direction:column}
+.site header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px dashed var(--line-strong);font-family:var(--mono);font-size:.74rem;color:var(--chalk-dim)}
+.site header .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);display:inline-block;margin-right:6px}
+.site .body{padding:18px 16px 20px;flex:1}
+.site h3{font-size:1.4rem;margin-bottom:8px}
+.site ul{margin:0 0 16px;padding-left:18px;color:var(--chalk-dim)}
+.site li{margin-bottom:4px}
+.site .url{font-family:var(--mono);font-size:.78rem;word-break:break-all;color:var(--lime);text-decoration:none}
+.connector{font-family:var(--mono);font-size:.75rem;color:var(--chalk-dim);text-align:center;padding:4px 0}
+.aside{margin-top:18px;font-size:.92rem;color:var(--chalk-dim)}
+
+/* proof */
+.proof-grid{display:grid;gap:16px;margin-top:24px}
+.panel{border-radius:8px;padding:20px;border:1.5px solid}
+.panel.real{border-color:var(--lime);background:rgba(198,241,109,.06)}
+.panel.team{border-color:var(--amber);background:rgba(255,179,71,.06);border-style:dashed}
+.panel h3{font-size:1.2rem;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.badge{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:3px}
+.real .badge{background:var(--lime);color:var(--ink-deep)}
+.team .badge{background:var(--amber);color:var(--ink-deep)}
+.panel ul{margin:0;padding-left:18px;color:var(--chalk-dim)}
+.panel li{margin-bottom:6px}
+
+/* judges */
+.judges ol{padding-left:22px;margin:18px 0 0}
+.judges li{margin-bottom:10px}
+.judges li::marker{font-family:var(--mono);color:#2f6b12;font-weight:700}
+.spec{margin-top:28px;border:1.5px solid var(--paper-ink);border-radius:8px;overflow:hidden}
+.spec h3{font-family:var(--mono);font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;background:var(--paper-ink);color:var(--paper);padding:10px 14px}
+.spec ul{list-style:none;margin:0;padding:0}
+.spec li{border-top:1px solid #d8cfb8;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.spec li:first-child{border-top:0}
+.spec a{font-family:var(--mono);font-size:.8rem;color:#1e5a8a;word-break:break-all}
+.spec span{font-size:.93rem}
+.video-cta{display:inline-flex;margin-top:20px}
+.paper .btn{border-color:var(--paper-ink);background:#fff;color:var(--paper-ink)}
+.paper .btn:hover{background:var(--paper-ink);color:var(--paper)}
+
+/* footer */
+footer{padding:40px 0 48px;border-top:1px solid var(--line-strong);background:var(--ink-deep)}
+footer .cols{display:grid;gap:18px}
+footer a{color:var(--chalk-dim);text-decoration:none;font-family:var(--mono);font-size:.82rem;display:inline-block;margin:0 14px 8px 0}
+footer a:hover{color:var(--lime)}
+footer small{color:var(--chalk-dim);font-size:.8rem;display:block;margin-top:14px}
+
+@media (min-width:640px){
+  .top nav .hide-sm{display:inline}
+}
+@media (min-width:820px){
+  section{padding:96px 0}
+  .problem-grid{grid-template-columns:1fr auto 1fr;align-items:center}
+  .arrow-down{writing-mode:horizontal-tb}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .sites{grid-template-columns:1fr auto 1fr;align-items:stretch}
+  .connector{display:flex;align-items:center;writing-mode:vertical-rl}
+  .proof-grid{grid-template-columns:1fr 1fr}
+  .judges .two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
+  footer .cols{grid-template-columns:1fr auto}
+}
+@media (prefers-reduced-motion:no-preference){
+  .deck{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.4s ease-out .2s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="BriefBridge home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#c6f16d"/><path d="M8 44h48M14 44V30M50 44V30M14 30q18-18 36 0M24 44V26M32 44V22M40 44V26" stroke="#0d3b66" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      BriefBridge
+    </a>
+    <nav aria-label="Sections">
+      <a href="#how">How</a>
+      <a class="hide-sm" href="#sites">Sites</a>
+      <a href="#proof">Proof</a>
+      <a href="#judges">Judges</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero grid-bg">
+  <div class="wrap">
+    <span class="tag">Open agentic website</span>
+    <h1>Rough request in.<br><span class="hl">Clear brief</span> out.</h1>
+    <p class="lede">BriefBridge turns rough project requests into clear, reviewable briefs — then lets you share them, get a rough estimate, and see honest proof of real use.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://briefbridge-bpxd.onrender.com">Try BriefBridge →</a>
+      <a class="btn" href="https://briefbridge-bpxd.onrender.com/proof">Proof page</a>
+      <a class="btn" href="https://youtu.be/ZLPqPIKuycQ">▶ Demo video</a>
+      <a class="btn" href="https://github.com/Afar88/briefbridge">GitHub</a>
+      <a class="btn" href="https://devpost.com/software/brief-bridge">Devpost</a>
+    </div>
+
+    <div class="bridge-art" aria-hidden="true">
+      <svg viewBox="0 0 800 170" fill="none" stroke-linecap="round">
+        <g stroke="rgba(214,234,255,.35)" stroke-width="1" stroke-dasharray="4 6">
+          <path d="M20 150H780"/>
+        </g>
+        <!-- piers -->
+        <g stroke="#eaf3ff" stroke-width="2">
+          <path d="M120 150V70M680 150V70"/>
+          <path d="M108 150h24M668 150h24"/>
+        </g>
+        <!-- arch -->
+        <path class="deck" d="M120 72 Q400 -40 680 72" stroke="#c6f16d" stroke-width="3"/>
+        <!-- hangers -->
+        <g stroke="rgba(234,243,255,.6)" stroke-width="1.2">
+          <path d="M190 112V48M260 112V30M330 112V20M400 112V17M470 112V20M540 112V30M610 112V48"/>
+        </g>
+        <!-- deck -->
+        <path class="deck" d="M30 112H770" stroke="#eaf3ff" stroke-width="3"/>
+        <!-- labels -->
+        <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#a9c3df" stroke="none">
+          <text x="24" y="100">rough notes</text>
+          <text x="776" y="100" text-anchor="end">clear brief</text>
+        </g>
+        <g fill="#c6f16d" stroke="none"><circle cx="30" cy="112" r="5"/><circle cx="770" cy="112" r="5"/></g>
+      </svg>
+      <div class="dims"><span>A · <b>notes</b></span><span>build → share → estimate</span><span>B · <b>brief</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="paper" id="problem">
+  <div class="wrap">
+    <span class="tag">The problem</span>
+    <h2>Project requests usually start as a mess.</h2>
+    <p style="max-width:62ch">A rough idea in a chat message is hard to review, hard to hand to someone else, and hard to price. Missing questions surface late. BriefBridge guides a visitor from rough notes to a structured project brief they can review, save and share.</p>
+    <div class="problem-grid" style="margin-top:28px">
+      <div class="note" aria-label="Example of rough notes">
+        <span class="scrawl">from: a rough idea</span><br>
+        need a site for my shop?? something simple<br>
+        <s>by next week</s> soon-ish<br>
+        not sure what pages… budget idk
+      </div>
+      <div class="arrow-down" aria-hidden="true">— BriefBridge —&gt;</div>
+      <div>
+        <div class="brief">
+          <dl>
+            <dt>Goal</dt><dd>What the project is for</dd>
+            <dt>Scope</dt><dd>What's in, what's out</dd>
+            <dt>Questions</dt><dd>The missing details, asked first</dd>
+            <dt>Status</dt><dd>Reviewable, saved, shareable</dd>
+          </dl>
+        </div>
+        <p class="caption">Illustration of the shape of a brief, not real output.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="grid-bg" id="how">
+  <div class="wrap">
+    <span class="tag">How it works</span>
+    <h2>Three steps across the bridge.</h2>
+    <ol class="steps">
+      <li class="step">
+        <h3>Build the brief</h3>
+        <p>Fill the brief builder or load a sample, optionally with the AI assistant using your own Otari-compatible key (it stays in your browser). Save it to your browser library, or export Markdown/JSON.</p>
+      </li>
+      <li class="step">
+        <h3>Share it read-only</h3>
+        <p>Press <strong>Share</strong> on a saved brief to get a random, unguessable <code>/share/&lt;id&gt;</code> link. Only that brief is shared, and the owner can switch the link off from the browser that created it.</p>
+      </li>
+      <li class="step">
+        <h3>Get a rough estimate</h3>
+        <p>Paste the share link into QuoteScout, tick the consent box, and get a price range, timeline and skills needed — clearly labelled as a rough, non-binding estimate.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="sites" style="background:var(--ink-deep)">
+  <div class="wrap">
+    <span class="tag">The two sites</span>
+    <h2>Two agentic sites, talking in the open.</h2>
+    <p style="max-width:62ch;color:var(--chalk-dim)">The sites find each other through each site's public <code>agent-manifest.json</code>, network JSON and <code>links.json</code>. No partner needs a server-side API key.</p>
+    <div class="sites">
+      <article class="site">
+        <header><span><span class="dot"></span>site A</span><span>briefbridge_network</span></header>
+        <div class="body">
+          <h3>BriefBridge</h3>
+          <ul>
+            <li>Guides rough notes into a structured project brief</li>
+            <li>Saves briefs in the visitor's browser library</li>
+            <li>Read-only share links the owner can switch off</li>
+            <li>Publishes a callable <code>briefbridge_network</code> for partner agents</li>
+          </ul>
+          <a class="url" href="https://briefbridge-bpxd.onrender.com">briefbridge-bpxd.onrender.com</a>
+        </div>
+      </article>
+      <div class="connector" aria-hidden="true">manifest ⇄ network</div>
+      <article class="site">
+        <header><span><span class="dot" style="background:var(--amber)"></span>site B</span><span>quotescout_network</span></header>
+        <div class="body">
+          <h3>QuoteScout</h3>
+          <ul>
+            <li>Discovers BriefBridge through its public manifest and network JSON</li>
+            <li>Accepts a finished brief or share link, with consent</li>
+            <li>Returns a rough price range, timeline and skills needed</li>
+            <li>Every estimate is labelled rough and non-binding</li>
+          </ul>
+          <a class="url" href="https://briefbridge-quotescout.onrender.com">briefbridge-quotescout.onrender.com</a>
+        </div>
+      </article>
+    </div>
+    <p class="aside">Also in the repo: <a href="https://shopstart-c1sc.onrender.com">ShopStart</a>, a website-planning partner that calls BriefBridge as a peer.</p>
+  </div>
+</section>
+
+<section class="grid-bg" id="proof">
+  <div class="wrap">
+    <span class="tag">Proof, kept honest</span>
+    <h2>Real use and team tests never mix.</h2>
+    <p style="max-width:62ch;color:var(--chalk-dim)">The public <a href="https://briefbridge-bpxd.onrender.com/proof" style="color:var(--lime)">/proof</a> page has two deliberately separate sections.</p>
+    <div class="proof-grid">
+      <div class="panel real">
+        <h3><span class="badge">Real use</span></h3>
+        <ul>
+          <li>Counts only non-test visitor activity: briefs made, shared, and sent to partner agents.</li>
+          <li>Every real visitor save is counted anonymously by default — no brief text, name or contact details.</li>
+          <li>A brief appears only if the visitor ticks <strong>Show this brief on the public proof page</strong>, which is off by default.</li>
+          <li>Starts at zero and never uses seed, demo or team test data.</li>
+        </ul>
+      </div>
+      <div class="panel team">
+        <h3><span class="badge">Team test</span></h3>
+        <ul>
+          <li>Briefs created with the internal <code>team_test</code> flag.</li>
+          <li>Each carries a <strong>Team test</strong> badge.</li>
+          <li>Counted separately and never added to Real use.</li>
+          <li>The proof service never stores AI keys.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper judges" id="judges">
+  <div class="wrap">
+    <span class="tag">For judges</span>
+    <h2>Test it in about two minutes.</h2>
+    <div class="two">
+      <ol>
+        <li>Open <a href="https://briefbridge-bpxd.onrender.com">BriefBridge</a>. To test the AI assistant, add your own Otari-compatible key in <strong>AI model settings</strong> — it stays in your browser.</li>
+        <li>Fill the brief builder or use <strong>Load a sample</strong>, then press <strong>Save brief</strong>.</li>
+        <li>In <strong>Saved briefs</strong>, press <strong>Share</strong>, copy the read-only link, and open it in a private window.</li>
+        <li>Open <a href="https://briefbridge-quotescout.onrender.com">QuoteScout</a>, paste the link, tick consent, press <strong>Get estimate</strong>.</li>
+        <li>Open <a href="https://briefbridge-bpxd.onrender.com/proof">Proof</a> and check that <strong>Real use</strong> and <strong>Team tests</strong> are separate.</li>
+      </ol>
+      <div>
+        <div class="spec">
+          <h3>Open Agentic Web endpoints</h3>
+          <ul>
+            <li><span>BriefBridge manifest</span><a href="https://briefbridge-bpxd.onrender.com/agent-manifest.json">briefbridge-bpxd.onrender.com/agent-manifest.json</a></li>
+            <li><span>BriefBridge network</span><a href="https://briefbridge-bpxd.onrender.com/briefbridge_network.network.json">…/briefbridge_network.network.json</a></li>
+            <li><span>QuoteScout manifest</span><a href="https://briefbridge-quotescout.onrender.com/agent-manifest.json">briefbridge-quotescout.onrender.com/agent-manifest.json</a></li>
+            <li><span>Source &amp; local checks</span><a href="https://github.com/Afar88/briefbridge">github.com/Afar88/briefbridge</a></li>
+          </ul>
+        </div>
+        <a class="btn video-cta" href="https://youtu.be/ZLPqPIKuycQ">▶ Watch the demo video</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <a class="brand" href="#top" style="font-family:var(--sans);font-size:1rem;color:var(--chalk)">BriefBridge</a>
+      <small>Built for the Cognizant Open Agentic Web Challenge by Avie. Uses the browser-side Open Agentic Web runtime with Mozilla Otari-compatible bring-your-own-key model routing.</small>
+    </div>
+    <div>
+      <a href="https://briefbridge-bpxd.onrender.com">App</a>
+      <a href="https://briefbridge-bpxd.onrender.com/proof">Proof</a>
+      <a href="https://briefbridge-quotescout.onrender.com">QuoteScout</a>
+      <a href="https://github.com/Afar88/briefbridge">GitHub</a>
+      <a href="https://devpost.com/software/brief-bridge">Devpost</a>
+      <a href="https://youtu.be/ZLPqPIKuycQ">Video</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
