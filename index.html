@@ -105,6 +105,16 @@ section{padding:72px 0}
 .site .url{font-family:var(--mono);font-size:.78rem;word-break:break-all;color:var(--lime);text-decoration:none}
 .connector{font-family:var(--mono);font-size:.75rem;color:var(--chalk-dim);text-align:center;padding:4px 0}
 .aside{margin-top:18px;font-size:.92rem;color:var(--chalk-dim)}
+.site .open{margin-top:16px;width:100%;justify-content:center}
+.site.partner{grid-column:1/-1}
+.site.partner .body{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.site.partner .body > div{flex:1 1 280px;min-width:0}
+.site.partner .open{width:auto;margin-top:0;flex:0 0 auto}
+.site.partner p{color:var(--chalk-dim);margin:0 0 8px}
+.partner-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0}
+.partner-row .label{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim);margin-right:4px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:.86rem}
+.wake{font-family:var(--mono);font-size:.74rem;color:var(--chalk-dim);margin:8px 0 0}
 
 /* proof */
 .proof-grid{display:grid;gap:16px;margin-top:24px}
@@ -190,6 +200,12 @@ footer small{color:var(--chalk-dim);font-size:.8rem;display:block;margin-top:14p
       <a class="btn" href="https://github.com/Afar88/briefbridge">GitHub</a>
       <a class="btn" href="https://devpost.com/software/brief-bridge">Devpost</a>
     </div>
+    <div class="partner-row">
+      <span class="label">Partner sites</span>
+      <a class="btn sm" href="https://briefbridge-quotescout.onrender.com" target="_blank" rel="noopener">Open QuoteScout ↗</a>
+      <a class="btn sm" href="https://shopstart-c1sc.onrender.com" target="_blank" rel="noopener">Open ShopStart ↗</a>
+    </div>
+    <p class="wake">Render sites can take about 30–50 seconds to wake on first open.</p>
 
     <div class="bridge-art" aria-hidden="true">
       <svg viewBox="0 0 800 170" fill="none" stroke-linecap="round">
@@ -287,6 +303,7 @@ footer small{color:var(--chalk-dim);font-size:.8rem;display:block;margin-top:14p
             <li>Publishes a callable <code>briefbridge_network</code> for partner agents</li>
           </ul>
           <a class="url" href="https://briefbridge-bpxd.onrender.com">briefbridge-bpxd.onrender.com</a>
+          <a class="btn primary open" href="https://briefbridge-bpxd.onrender.com" target="_blank" rel="noopener">Open BriefBridge ↗</a>
         </div>
       </article>
       <div class="connector" aria-hidden="true">manifest ⇄ network</div>
@@ -301,10 +318,22 @@ footer small{color:var(--chalk-dim);font-size:.8rem;display:block;margin-top:14p
             <li>Every estimate is labelled rough and non-binding</li>
           </ul>
           <a class="url" href="https://briefbridge-quotescout.onrender.com">briefbridge-quotescout.onrender.com</a>
+          <a class="btn primary open" href="https://briefbridge-quotescout.onrender.com" target="_blank" rel="noopener">Open QuoteScout ↗</a>
+        </div>
+      </article>
+      <article class="site partner">
+        <header><span><span class="dot" style="background:var(--chalk-dim)"></span>partner</span><span>shopstart</span></header>
+        <div class="body">
+          <div>
+            <h3>ShopStart</h3>
+            <p>A website-planning partner site that calls BriefBridge as a peer.</p>
+            <a class="url" href="https://shopstart-c1sc.onrender.com">shopstart-c1sc.onrender.com</a>
+          </div>
+          <a class="btn open" href="https://shopstart-c1sc.onrender.com" target="_blank" rel="noopener">Open ShopStart ↗</a>
         </div>
       </article>
     </div>
-    <p class="aside">Also in the repo: <a href="https://shopstart-c1sc.onrender.com">ShopStart</a>, a website-planning partner that calls BriefBridge as a peer.</p>
+    <p class="aside">Render sites can take about 30–50 seconds to wake on first open.</p>
   </div>
 </section>
 
