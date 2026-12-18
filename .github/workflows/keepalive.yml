@@ -1,0 +1,20 @@
+name: Keep services warm
+
+# The Render free-tier node services (proof API, QuoteScout partner, ShopStart
+# partner) spin down after ~15 minutes idle and take 30-60s to wake — a judge
+# or reviewer hitting a cold service could time out. Ping them on a schedule
+# so they stay warm, especially through the judging window. The main site
+# itself is a static service (CDN-served) and never sleeps.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sf -m 90 -o /dev/null -w "proof-api: %{http_code}\n" https://briefbridge-proof-api.onrender.com/api/health
+          curl -sf -m 90 -o /dev/null -w "quotescout: %{http_code}\n" https://briefbridge-quotescout.onrender.com/health
+          curl -sf -m 90 -o /dev/null -w "shopstart: %{http_code}\n" https://shopstart-c1sc.onrender.com/

@@ -118,6 +118,7 @@ export function estimateRemoteCost({ network, requestText, model, mock }) {
 }
 
 export function schemaFor(name, fn) {
+  const effect = fn && fn.effect;
   return {
     type: "function",
     function: {
@@ -128,6 +129,7 @@ export function schemaFor(name, fn) {
         properties: { request: { type: "string", description: "The request to handle." } },
         required: ["request"],
       },
+      ...(typeof effect === "string" && effect ? { "x-effect": effect } : {}),
     },
   };
 }
@@ -205,7 +207,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
     const name = `website_${action.name}`;
     if (toolByName.has(name)) throw new Error(`Duplicate website tool: ${name}`);
     toolByName.set(name, { kind: "website", ref: action.ref, parallelSafe: false });
-    toolSchemas.push(schemaFor(name, { description: action.description, parameters: action.inputSchema }));
+    toolSchemas.push(schemaFor(name, { description: action.description, parameters: action.inputSchema, effect: action.effect }));
   }
   if (network.config?.cruse) {
     toolByName.set("render_cruse", { kind: "presentation", parallelSafe: false });
