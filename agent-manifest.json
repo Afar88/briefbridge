@@ -25,11 +25,14 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://foxapis.com",
+    "https://lingo-bridge-271272218381.us-central1.run.app"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "BriefBridge publishes a callable network and does not contact third-party agent sites by default."
+    "note": "BriefBridge publishes a callable network. With the visitor's consent, its coordinator can call two partner sites: Counterparty Check (public business records) and Lingo Bridge (translation). It contacts no other agent sites."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
